@@ -29,6 +29,7 @@
 #include <webcpp/codecs/base58.hpp>
 
 #include <boost/core/lightweight_test.hpp>
+#include <boost/hash2/sha2.hpp>
 #include <boost/json.hpp>
 
 #include <webcpp/test/exit_status.hpp>
@@ -77,6 +78,10 @@ static_assert(std::is_same_v<decltype(codecs::decode(base58_with_checksum, std::
 static_assert(std::is_same_v<decltype(codecs::decode<codecs::secret_bytes<100>>(
                                  base58_with_checksum, std::string_view{})),
                              codecs::result<codecs::secret_bytes<100>>>);
+
+// The default public decode is a public vector: a WIF key is read with the secret token.
+static_assert(std::is_same_v<decltype(codecs::decode(base58_with_checksum, std::string_view{})),
+                             codecs::result<std::vector<std::uint8_t>>>);
 
 using bytes_type = std::vector<std::uint8_t>;
 
@@ -229,8 +234,12 @@ void every_single_character_change() {
     std::size_t changes = 0;
     std::size_t not_mismatch = 0;
     std::size_t secret_not_mismatch = 0;
-    std::size_t wiped_nothing = 0;
-    test::clear_wipes();
+    std::size_t wrong_wipes = 0;
+    constexpr std::size_t scratch_size =
+        (std::max)(base58_with_checksum_t::maximum_characters,
+                   base58_with_checksum_t::maximum_bytes + base58_with_checksum_t::checksum_size);
+    constexpr std::size_t state_size = sizeof(boost::hash2::sha2_256);
+    std::vector<std::size_t> const expected_wipes{state_size, state_size, 32, 32, 4, scratch_size};
     for (std::size_t position = 0; position < wiki_address.size(); ++position) {
         for (char const replacement : alphabet) {
             if (replacement == wiki_address[position]) {
@@ -244,23 +253,30 @@ void every_single_character_change() {
                 ++not_mismatch;
                 std::cerr << "  public: " << changed << '\n';
             }
+            test::clear_wipes();
             auto const secret =
                 codecs::decode(base58_with_checksum, changed, codecs::tokens::secret);
             if (!failed_with(secret, codecs::error::checksum_mismatch)) {
                 ++secret_not_mismatch;
                 std::cerr << "  secret: " << changed << '\n';
             }
-            // The secret decode wiped its scratch and its checksums, every byte zero (the record
-            // checks that), and the one for the failed result left no payload behind.
-            if (test::wiped_sizes().empty()) {
-                ++wiped_nothing;
+            // The record holds the secret decode's wipes alone (cleared after the public decode),
+            // in order: the checksum's two hashers' states and two digests, then codecs' checksum
+            // buffer, then codecs' scratch of the format's bound; every byte zero (the record
+            // checks that), so that a decode that kept its scratch unwiped fails here.
+            auto const sizes = test::wiped_sizes();
+            if (!std::ranges::equal(sizes, expected_wipes)) {
+                ++wrong_wipes;
+                for (std::size_t const wiped : sizes) {
+                    std::cerr << "  wiped " << wiped << '\n';
+                }
             }
         }
     }
     BOOST_TEST_EQ(changes, wiki_address.size() * (alphabet.size() - 1));
     BOOST_TEST_EQ(not_mismatch, 0U);
     BOOST_TEST_EQ(secret_not_mismatch, 0U);
-    BOOST_TEST_EQ(wiped_nothing, 0U);
+    BOOST_TEST_EQ(wrong_wipes, 0U);
 }
 
 void the_refusals() {
