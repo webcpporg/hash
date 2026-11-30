@@ -63,6 +63,7 @@ webcpp.headers-alone hash : ../include :
     hash/bcrypt.hpp
     hash/blake2b_subkey.hpp
     hash/byte_pieces.hpp
+    hash/checksums.hpp
     hash/config.hpp
     hash/detail/engines.hpp
     hash/detail/limits.hpp
@@ -76,6 +77,10 @@ webcpp.headers-alone hash : ../include :
     hash/mac.hpp
     hash/pbkdf2.hpp
     hash/scrypt.hpp ;
+# base58_with_checksum.hpp is the one header that includes webcpp::codecs, whose
+# target it needs.
+webcpp.headers-alone hash : ../include : hash/base58_with_checksum.hpp
+  : <library>/webcpp/codecs//codecs ;
 # keccak.hpp compiles alone only with XKCP, whose target defines
 # WEBCPP_HASH_HAS_XKCP (without it, it stops with its message).
 webcpp.headers-alone hash : ../include : hash/keccak.hpp : <library>/third_party//xkcp ;
@@ -262,6 +267,23 @@ hash-run hkdf_pieces_bearssl_sliced : hkdf_pieces_bearssl_test.cpp
   : <library>/third_party//bearssl <define>WEBCPP_SECURE_TEST_WIPE_RECORD
     <define>WEBCPP_HASH_DETAIL_TEST_HKDF_PIECES_SLICE=7 ;
 hash-run wipe : wipe_test.cpp : <define>WEBCPP_SECURE_TEST_WIPE_RECORD ;
+
+# The checksum of Base58Check (checksums::double_sha256): its three known
+# values, every length around SHA-256's blocks, no allocation, its guard and
+# the wipe of every digest and hasher state through the seam
+# WEBCPP_SECURE_TEST_WIPE_RECORD; the first program includes no codecs header,
+# the second that the checksum has the shape of codecs' base58 checksum.
+hash-run checksums : checksums_test.cpp : <define>WEBCPP_SECURE_TEST_WIPE_RECORD ;
+hash-run checksums_codecs : checksums_codecs_test.cpp
+  : <library>/webcpp/hash//base58_with_checksum ;
+# Base58Check, hash::formats::base58_with_checksum, against Bitcoin Core's
+# key_io_valid.json, read at run time (its 22 addresses and 16 WIF keys), public
+# and secret, and its refusals; the wipe of the secret path's scratch through
+# the seam WEBCPP_SECURE_TEST_WIPE_RECORD.
+hash-run base58_with_checksum : base58_with_checksum_test.cpp
+  : <library>/webcpp/hash//base58_with_checksum
+    <library>/webcpp/third_party//bitcoin_base58_vectors <library>/webcpp//boost_json
+    <define>WEBCPP_SECURE_TEST_WIPE_RECORD ;
 
 # digests::blake2b on backends::sodium, libsodium's crypto_generichash_blake2b
 # with key, salt, personalisation and output size: BLAKE2's keyed and unkeyed

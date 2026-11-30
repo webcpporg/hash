@@ -31,11 +31,14 @@ specific to hash.
   holds the guard and gets its call in that backend's `test/timing_coverage_<backend>_test.cpp`,
   which fails until it does. The seam support (`test/support/timing_seam.hpp`) counts hash's own
   guards by their file, under `include/webcpp/hash/`, in `timing_entries`, and every guard in
-  `timing_all_entries`.
+  `timing_all_entries`. `checksums::double_sha256` is the one unkeyed hash that holds the guard
+  (codecs runs it on a WIF key's payload), and is checked in `test/checksums_test.cpp`.
 - Every wipe of a secret or of a failed output is `secure::erase_secret` over a span
   (`<webcpp/secure/erase_secret.hpp>`); a test sees each one through secure's seam
   `WEBCPP_SECURE_TEST_WIPE_RECORD` (`test/support/wipe_record.hpp`). hash depends on config and
-  secure, no other webcpp library.
+  secure, and, through its one target `/webcpp/hash//base58_with_checksum`, on codecs: only
+  `include/webcpp/hash/base58_with_checksum.hpp` includes a codecs header (an include boundary),
+  so that `checksums.hpp`, which `hash.hpp` includes, needs none.
 - `include/webcpp/hash/detail/canary.h` is a C header: it is in neither the headers-alone list nor
   `meta/include-boundaries.json`.
 - Every local and parameter of a C++ function in `include/` takes two words, the role then the kind

@@ -20,6 +20,11 @@ alias hash : : : : <include>include <library>/boost//headers <library>/webcpp/co
     <library>/webcpp/secure//secure ;
 # end::hash[]
 
+# tag::base58_with_checksum[]
+# Base58Check, hash::formats::base58_with_checksum: hash and codecs, whose header it includes.
+alias base58_with_checksum : : : : <library>hash <library>/webcpp/codecs//codecs ;
+# end::base58_with_checksum[]
+
 # tag::openssl[]
 # OpenSSL, the backend backends::openssl: the superproject's source-built
 # OpenSSL 3.5.9 (/webcpp/third_party//openssl, static), the same archives as
