@@ -101,6 +101,7 @@ webcpp.example nostr_event_id.cpp ;
 webcpp.example nip44_conversation_key.cpp ;
 webcpp.example bip39_seed.cpp ;
 webcpp.example bitcoin_hash160.cpp ;
+webcpp.example base58_with_checksum.cpp : <library>/webcpp/hash//base58_with_checksum ;
 webcpp.example ethereum_address.cpp : <library>/third_party//xkcp ;
 webcpp.example password_storage.cpp : <library>/third_party//sodium
   <library>/webcpp/crypto//crypto ;

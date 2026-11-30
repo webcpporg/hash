@@ -26,4 +26,5 @@ of every version are on webcpp's index page.
 * Added async.hpp, async_digest, async_hmac, async_hkdf_extract, async_hkdf_expand, async_hkdf, async_pbkdf2, async_argon2id, async_argon2 and async_scrypt over webcpp::asio, and backends::webcrypto, the browser's WebCrypto, for them on Emscripten.
 * Added each function's default backend, the first of hash2, xkcp, blake3 and sodium that has it; the guide, doc/capabilities.json, measurements, allocation tests and a keccak_224-512 proposal to Boost.Hash2.
 * Added the families digest_of, hasher, mac and argon2 over digests, macs and kdfs tags on hash2, xkcp (Keccak, SHA-3, SHAKE, SP 800-185, KangarooTwelve, TurboSHAKE), blake3 and sodium, and error::invalid_state.
+* Added `hash::formats::base58_with_checksum` (Base58Check: Bitcoin's addresses, WIF keys and BIP-32 keys, registered into webcpp::codecs) on `hash::checksums::double_sha256`, the target `/webcpp/hash//base58_with_checksum` and its use-case example.
 // end::unreleased[]
