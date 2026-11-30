@@ -349,7 +349,11 @@ void the_empty_payload() {
     BOOST_TEST(decoded.has_value() && decoded.value().empty());
     auto const secret =
         codecs::decode(base58_with_checksum, std::string_view{"3QJmnh"}, codecs::tokens::secret);
-    BOOST_TEST(secret.has_value() && secret.value().view().empty());
+    BOOST_TEST(secret.has_value());
+    if (secret.has_value()) {
+        auto const& secret_bytes = secret.value();
+        BOOST_TEST(secret_bytes.size() == 0);
+    }
     auto const secret_encoded =
         codecs::encode(base58_with_checksum, nothing, codecs::tokens::secret);
     BOOST_TEST(secret_encoded.has_value() && secret_encoded.value().view() == "3QJmnh");
