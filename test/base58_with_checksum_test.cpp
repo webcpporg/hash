@@ -166,7 +166,7 @@ std::vector<base58_entry> entries_of_the_file() {
             std::cerr << "unknown script: " << hex << '\n';
             BOOST_ERROR("key_io_valid.json holds a script that is neither P2PKH nor P2SH");
         }
-        entries.push_back({address, payload, is_key});
+        entries.push_back({.text = address, .payload = payload, .is_key = is_key});
     }
     return entries;
 }
@@ -352,7 +352,7 @@ void the_empty_payload() {
     BOOST_TEST(secret.has_value());
     if (secret.has_value()) {
         auto const& secret_bytes = secret.value();
-        BOOST_TEST(secret_bytes.size() == 0);
+        BOOST_TEST_EQ(secret_bytes.size(), 0U);
     }
     auto const secret_encoded =
         codecs::encode(base58_with_checksum, nothing, codecs::tokens::secret);
