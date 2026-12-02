@@ -20,7 +20,8 @@ specific to hash.
 
 - Every C library is upstream code, unchanged except where CODING-GUIDELINES.md chapter 5 rule 1
   allows a security fix on the mirror's `webcpp` branch (BearSSL: 32381d6, ECDSA's nonce
-  decoding); a moved pin carries that commit. A moved pin is a change of its own (rule 12).
+  decoding, and its P-521 correction 205c5ff, merged at 27611cc); a moved pin carries both
+  commits. A moved pin is a change of its own (rule 12).
 - A test is declared through `hash-run` in `test/Jamfile`, which runs it with exceptions and
   without.
 - Every function that computes on a key, a password or a key derivation's secret input holds
