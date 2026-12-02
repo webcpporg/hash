@@ -17,6 +17,7 @@
 #include "hex.hpp"
 
 #include <webcpp/hash/base58_with_checksum.hpp>
+#include <webcpp/secure/constant_time_equal.hpp>
 
 #include <cstdint>
 #include <iostream>
@@ -55,10 +56,11 @@ int main() {
     auto const refused = codecs::decode<codecs::secret_bytes<100>>(format, typo);
     std::cout << "typo " << (refused ? "accepted" : refused.error().message()) << '\n';
 
+    // The key is compared in place, in constant time, never copied into a text of its own.
+    auto const expected_key =
+        example::from_hex("ff778740f88ddcf102aeb81daee289c044c4a4571c4b6f287400f4b8e0b843f8");
     if (address.value() != "1PMycacnJaSqwwJqjawXBErnLsZ7RkXUAs" || bytes.size() != 34 ||
-        example::hex(bytes.subspan(1, 32)) !=
-            "ff778740f88ddcf102aeb81daee289c044c4a4571c4b6f287400f4b8e0b843f8" ||
-        refused) {
+        !webcpp::secure::constant_time_equal(bytes.subspan(1, 32), expected_key) || refused) {
         return 1;
     }
 }

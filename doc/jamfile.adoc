@@ -49,7 +49,8 @@ Skein-512 among them) or a MAC on `backends::botan`
 | `/third_party//botan`, in a program built with exceptions
 | native, emscripten
 
-| `hash::formats::base58_with_checksum` (Base58Check), which includes webcpp::codecs
+| `hash::formats::base58_with_checksum` (Base58Check), which includes
+webcpp::codecs
 | `/webcpp/hash//base58_with_checksum` in place of `/webcpp/hash//hash`
 | every target
 |===

@@ -67,8 +67,8 @@ public key until the coins are spent.
 *The idea.* Legacy (P2PKH) and SegWit version 0 (P2WPKH) addresses commit to
 hash160 of the public key: RIPEMD-160 of SHA-256 of its 33 compressed bytes.
 The two digests together give 20 bytes, and an attacker would have to break
-both to substitute a key. The address's encoding is Base58Check (<<hash-crypto-base58check>>) or
-Bech32, the latter webcpp::bitcoin's.
+both to substitute a key. The address's encoding is Base58Check
+(<<hash-crypto-base58check>>) or Bech32, the latter webcpp::bitcoin's.
 
 [source]
 ----
@@ -98,8 +98,8 @@ sent to another address or read as another key.
 *The idea.* Base58Check writes a payload, a version byte and the rest of the
 address or key, in base58 (Bitcoin's alphabet, without `0`, `O`, `I` and `l`)
 after appending the first 4 bytes of its double SHA-256. A reader recomputes
-the checksum and refuses the text when it differs, so a changed character is
-found with a chance of failing to find it of one in four billion.
+the checksum and refuses the text when it differs: a mistyped text passes only
+with a chance of about one in four billion.
 `hash::formats::base58_with_checksum` is that format, registered into
 webcpp::codecs for a payload of up to 100 bytes (an address is 21, a WIF key
 33 or 34, a BIP-32 extended key 78). The format gives the payload: what its
