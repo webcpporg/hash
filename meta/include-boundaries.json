@@ -11,10 +11,11 @@
         {
             "headers": [
                 "include/webcpp/hash/algorithms.hpp",
+                "include/webcpp/hash/checksums.hpp",
                 "include/webcpp/hash/hmac.hpp"
             ],
             "must-not-include": ["xkcp", "blake3", "sodium", "bearssl", "openssl/", "botan/"],
-            "why": "Boost.Hash2's algorithms and HMAC need nothing but Boost (spec section 2.1)"
+            "why": "Boost.Hash2's algorithms and HMAC, and the checksums built on them, need nothing but Boost (spec section 2.1)"
         },
         {
             "headers": [
@@ -125,6 +126,18 @@
             ],
             "must-not-include": ["xkcp", "blake3", "sodium", "bearssl", "openssl/", "botan/"],
             "why": "the asynchronous family includes no C library's header: it calls the synchronous functions, whose headers bring a linked backend's under its WEBCPP_HASH_HAS_<NAME> (spec sections 2.13 and 11)"
+        },
+        {
+            "headers": [
+                "include/webcpp/hash.hpp",
+                "include/webcpp/hash/*.hpp",
+                "include/webcpp/hash/*/*.hpp"
+            ],
+            "except": [
+                "include/webcpp/hash/base58_with_checksum.hpp"
+            ],
+            "must-not-include": ["webcpp/codecs"],
+            "why": "only base58_with_checksum.hpp depends on webcpp::codecs, through its own target /webcpp/hash//base58_with_checksum: the checksum is usable alone, and a program that includes hash.hpp links no codecs"
         },
         {
             "headers": [

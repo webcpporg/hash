@@ -67,8 +67,8 @@ public key until the coins are spent.
 *The idea.* Legacy (P2PKH) and SegWit version 0 (P2WPKH) addresses commit to
 hash160 of the public key: RIPEMD-160 of SHA-256 of its 33 compressed bytes.
 The two digests together give 20 bytes, and an attacker would have to break
-both to substitute a key. The address's encoding (Base58Check or Bech32) is
-webcpp::bitcoin's.
+both to substitute a key. The address's encoding is Base58Check
+(<<hash-crypto-base58check>>) or Bech32, the latter webcpp::bitcoin's.
 
 [source]
 ----
@@ -87,6 +87,51 @@ example's value is computed independently with Python.
 *Mistakes.* Hashing the uncompressed key (65 bytes) gives another, valid but
 different address; wallets must agree on the form. RIPEMD-160 alone is legacy:
 use it only inside hash160, never for a new design (<<hash-legacy>>).
+
+[#hash-crypto-base58check]
+=== An address and a key as text: Base58Check
+
+*The problem.* An address or a private key is bytes, and a person copies it
+from a screen or a sheet of paper. One mistyped character must be caught, not
+sent to another address or read as another key.
+
+*The idea.* Base58Check writes a payload, a version byte and the rest of the
+address or key, in base58 (Bitcoin's alphabet, without `0`, `O`, `I` and `l`)
+after appending the first 4 bytes of its double SHA-256. A reader recomputes
+the checksum and refuses the text when it differs: a mistyped text passes only
+with a chance of about one in four billion.
+`hash::formats::base58_with_checksum` is that format, registered into
+webcpp::codecs for a payload of up to 100 bytes (an address is 21, a WIF key
+33 or 34, a BIP-32 extended key 78). The format gives the payload: what its
+version byte means is webcpp::bitcoin's.
+
+[source]
+----
+include::{examples}/base58_with_checksum.cpp[tag=example,indent=0]
+----
+
+[listing]
+----
+include::{examples}/base58_with_checksum.expected[]
+----
+
+The address is the Bitcoin wiki's, and the key is one of Bitcoin Core's
+`key_io_valid.json`, whose entries the library's test also runs.
+
+A WIF key is a secret, and a decode with no secret token gives a public
+result, so the key is read into a `codecs::secret_bytes<100>`: it stays in the
+result itself, with no heap, and is wiped when the result is destroyed.
+`codecs::decode(format, text, codecs::tokens::secret)` gives a secret result
+too, a heap vector (`codecs::secret_byte_vector`) for a text of dynamic size.
+The decode wipes its own scratch in both forms.
+
+*Mistakes.* Reading a key with the plain decode leaves its bytes in a public
+vector that is never wiped. A payload of more than 100 bytes, or a text of more
+than 143 characters, is `codecs::error::input_too_long`, found before any
+checksum is computed; a mistyped character is `codecs::error::checksum_mismatch`
+and a text with `0`, `O`, `I` or `l` is `codecs::error::invalid_character`. A
+program links `/webcpp/hash//base58_with_checksum`, which adds codecs to
+hash's own target (<<hash-jamfile>>).
 
 [#hash-crypto-ethereum]
 === An Ethereum address: Keccak-256 and EIP-55

@@ -48,6 +48,11 @@ KBKDF, the one-step KDF, the X9.63 KDF, a digest (Streebog, Whirlpool and
 Skein-512 among them) or a MAC on `backends::botan`
 | `/third_party//botan`, in a program built with exceptions
 | native, emscripten
+
+| `hash::formats::base58_with_checksum` (Base58Check), which includes
+webcpp::codecs
+| `/webcpp/hash//base58_with_checksum` in place of `/webcpp/hash//hash`
+| every target
 |===
 
 A program that hashes passwords with Argon2id and derives keys with HKDF on
@@ -88,6 +93,13 @@ The library's own target, as `build.jam` declares it:
 [source,bash]
 ----
 include::{library-root}/build.jam[tag=hash]
+----
+
+and the one of Base58Check, which brings codecs with it:
+
+[source,bash]
+----
+include::{library-root}/build.jam[tag=base58_with_checksum]
 ----
 
 [#hash-jamfile-messages]

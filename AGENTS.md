@@ -18,9 +18,13 @@ specific to hash.
 
 ## Cautions
 
-- Every C library is upstream code, unchanged except where CODING-GUIDELINES.md chapter 5 rule 1
-  allows a security fix on the mirror's `webcpp` branch (BearSSL: 32381d6, ECDSA's nonce
-  decoding); a moved pin carries that commit. A moved pin is a change of its own (rule 12).
+- Every C library is upstream code (CODING-GUIDELINES.md chapter 5 rule 1): never modify
+  third-party code; a defect found in a dependency is reported to the owner, who submits the fix
+  upstream, and until upstream applies it the pin may point at our fork's branch carrying exactly
+  that patch. BearSSL is ae63032 of webcpporg/bearssl's branch
+  upstream/ecdsa-bits2int-constant-time: upstream 7bea48e and the ECDSA nonce fix submitted
+  upstream, which does not touch hashing; the pin returns to upstream once the patch is applied.
+  A moved pin is a change of its own (rule 12).
 - A test is declared through `hash-run` in `test/Jamfile`, which runs it with exceptions and
   without.
 - Every function that computes on a key, a password or a key derivation's secret input holds
@@ -31,11 +35,14 @@ specific to hash.
   holds the guard and gets its call in that backend's `test/timing_coverage_<backend>_test.cpp`,
   which fails until it does. The seam support (`test/support/timing_seam.hpp`) counts hash's own
   guards by their file, under `include/webcpp/hash/`, in `timing_entries`, and every guard in
-  `timing_all_entries`.
+  `timing_all_entries`. `checksums::double_sha256` is the one unkeyed hash that holds the guard
+  (codecs runs it on a WIF key's payload), and is checked in `test/checksums_test.cpp`.
 - Every wipe of a secret or of a failed output is `secure::erase_secret` over a span
   (`<webcpp/secure/erase_secret.hpp>`); a test sees each one through secure's seam
   `WEBCPP_SECURE_TEST_WIPE_RECORD` (`test/support/wipe_record.hpp`). hash depends on config and
-  secure, no other webcpp library.
+  secure, and, through its one target `/webcpp/hash//base58_with_checksum`, on codecs: only
+  `include/webcpp/hash/base58_with_checksum.hpp` includes a codecs header (an include boundary),
+  so that `checksums.hpp`, which `hash.hpp` includes, needs none.
 - `include/webcpp/hash/detail/canary.h` is a C header: it is in neither the headers-alone list nor
   `meta/include-boundaries.json`.
 - Every local and parameter of a C++ function in `include/` takes two words, the role then the kind

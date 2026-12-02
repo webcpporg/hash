@@ -89,6 +89,15 @@ the bytes are the same on every backend.
 
 include::generated/backends-md5-sha1-sha2.adoc[]
 
+*SHA-256 twice, as Bitcoin's checksum.* Bitcoin writes addresses and keys in
+Base58Check: the payload followed by the first 4 bytes of SHA-256 of the
+SHA-256 of the payload. `webcpp::hash::checksums::double_sha256`
+(`<webcpp/hash/checksums.hpp>`, which `<webcpp/hash.hpp>` includes) is that
+checksum in the shape of webcpp::codecs' `formats::base58_checksum`, and
+`hash::formats::base58_with_checksum` is the format built on it
+(<<hash-crypto-base58check>>). It runs on a WIF key's bytes, so it holds
+`secure::timing_guard` and wipes both digests and both hashers' states.
+
 [#hash-sha3]
 === SHA-3 and SHAKE
 
