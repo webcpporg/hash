@@ -21,9 +21,9 @@ specific to hash.
 - Every C library is upstream code (CODING-GUIDELINES.md chapter 5 rule 1): never modify
   third-party code; a defect found in a dependency is reported to the owner, who submits the fix
   upstream, and until upstream applies it the pin may point at our fork's branch carrying exactly
-  that patch. BearSSL is ae63032 of webcpporg/bearssl's branch
-  upstream/ecdsa-bits2int-constant-time: upstream 7bea48e and the ECDSA nonce fix submitted
-  upstream, which does not touch hashing; the pin returns to upstream once the patch is applied.
+  that patch. BearSSL is f8a2f3d of webcpporg/bearssl's branch webcpp-pin: upstream 7bea48e
+  and the two fixes submitted upstream, the ECDSA nonce's (ae63032) and P-256's scalar check's
+  (ec57f88), which do not touch hashing; the pin returns to upstream once they are applied.
   A moved pin is a change of its own (rule 12).
 - A test is declared through `hash-run` in `test/Jamfile`, which runs it with exceptions and
   without.
