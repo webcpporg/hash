@@ -11,7 +11,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <span>
 
 namespace webcpp::hash::detail {
@@ -42,7 +41,7 @@ inline constexpr std::uint64_t sp800_185_max_bytes = WEBCPP_HASH_DETAIL_TEST_SP8
  (`input_too_long` for a string, `invalid_key_size` for a KMAC key, `invalid_output_size` for an
  output). The test seam `WEBCPP_HASH_DETAIL_TEST_SP800_185_MAX_BYTES` lowers it.
 */
-inline constexpr std::uint64_t sp800_185_max_bytes = std::numeric_limits<std::size_t>::max() / 8;
+inline constexpr std::uint64_t sp800_185_max_bytes = SIZE_MAX / 8;
 #endif
 
 #ifdef WEBCPP_HASH_DETAIL_TEST_KANGAROOTWELVE_MAX_BYTES
@@ -60,9 +59,8 @@ inline constexpr std::uint64_t kangarootwelve_max_bytes =
 */
 inline constexpr std::uint64_t kangarootwelve_max_bytes =
     sizeof(std::size_t) < sizeof(std::uint64_t)
-        ? (std::uint64_t{std::numeric_limits<std::size_t>::max()} * 8192) -
-              (sizeof(std::size_t) + 1)
-        : std::numeric_limits<std::uint64_t>::max();
+        ? (std::uint64_t{SIZE_MAX} * 8192) - (sizeof(std::size_t) + 1)
+        : UINT64_MAX;
 #endif
 
 /** The byte @ref nonnull points at for an empty span: a constant, never written. */

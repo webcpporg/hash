@@ -115,7 +115,7 @@ struct hkdf_engine<backends::hash2, Hmac> {
             t_block = mac_state.result();
             secure::erase_secret(std::span(&mac_state, 1));
             const std::size_t copied_count =
-                std::min(t_block.size(), output_key_material.size() - written_count);
+                (std::min)(t_block.size(), output_key_material.size() - written_count);
             std::memcpy(output_key_material.data() + written_count, t_block.data(), copied_count);
             written_count += copied_count;
         }
@@ -220,7 +220,7 @@ struct hkdf_pieces_engine<backends::hash2, Hmac> {
             t_block = mac_state.result();
             secure::erase_secret(std::span(&mac_state, 1));
             const std::size_t copied_count =
-                std::min(t_block.size(), output_key_material.size() - written_count);
+                (std::min)(t_block.size(), output_key_material.size() - written_count);
             std::memcpy(output_key_material.data() + written_count, t_block.data(), copied_count);
             written_count += copied_count;
         }
@@ -293,7 +293,7 @@ struct pbkdf2_engine<backends::hash2, Hmac> {
             }
             secure::erase_secret(std::span(&mac_state, 1));
             const std::size_t copied_count =
-                std::min(t_block.size(), output_bytes.size() - written_count);
+                (std::min)(t_block.size(), output_bytes.size() - written_count);
             std::memcpy(output_bytes.data() + written_count, t_block.data(), copied_count);
             written_count += copied_count;
         }
@@ -343,7 +343,7 @@ struct hash2_digest_engine : full_engine {
         state& digest_state, std::span<std::uint8_t> output_bytes) noexcept {
         while (!output_bytes.empty()) {
             auto result_bytes = digest_state.result();
-            auto const taken_size = std::min(output_bytes.size(), result_bytes.size());
+            auto const taken_size = (std::min)(output_bytes.size(), result_bytes.size());
             std::memcpy(output_bytes.data(), result_bytes.data(), taken_size);
             secure::erase_secret(std::span(&result_bytes, 1));
             output_bytes = output_bytes.subspan(taken_size);

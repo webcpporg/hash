@@ -89,9 +89,9 @@
 #include <algorithm>
 #include <array>
 #include <cerrno>
+#include <climits>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <span>
 
 #ifdef WEBCPP_HASH_SODIUM_CANARY_CONFIGURATION
@@ -411,8 +411,7 @@ struct sodium_hkdf_pieces_engine {
 
     /** The most bytes of one update. */
     static constexpr std::uint64_t slice_max = hkdf_pieces_slice<backends::sodium>;
-    static_assert(slice_max <= std::numeric_limits<unsigned long long>::max(),
-                  "libsodium's _update takes every slice's length");
+    static_assert(slice_max <= ULLONG_MAX, "libsodium's _update takes every slice's length");
 
     /**
      Feeds every byte of `input_pieces` to `mac_state`, in slices of at most @ref slice_max bytes.
@@ -495,7 +494,7 @@ struct sodium_hkdf_pieces_engine {
             secure::erase_secret(std::span(&mac_state, 1));
             if (call_succeeded) {
                 std::size_t const copied_count =
-                    std::min(t_block.size(), output_key_material.size() - written_count);
+                    (std::min)(t_block.size(), output_key_material.size() - written_count);
                 std::copy_n(t_block.data(), copied_count,
                             output_key_material.data() + written_count);
                 written_count += copied_count;

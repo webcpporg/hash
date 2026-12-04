@@ -1027,7 +1027,8 @@ private:
             return;
         }
         webcrypto_secret tag_secret(uint8_array(promise_value));
-        std::size_t const block_size = std::min(request_.digest_length, output_.size() - written_);
+        std::size_t const block_size =
+            (std::min)(request_.digest_length, output_.size() - written_);
         copy(tag_secret.bytes(), written_, block_size);
         written_ += block_size;
         if (written_ == output_.size()) {

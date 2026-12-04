@@ -19,7 +19,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <span>
 #include <string_view>
 #include <type_traits>
@@ -85,7 +84,7 @@ template <class Mac>
 struct mac_traits;
 
 /** No limit beyond the spec's own: the largest 64-bit size. */
-inline constexpr std::uint64_t no_limit = std::numeric_limits<std::uint64_t>::max();
+inline constexpr std::uint64_t no_limit = UINT64_MAX;
 
 /**
  The longest input and output a backend's C library takes, in bytes, where its interface holds a
@@ -207,7 +206,7 @@ static_assert(hkdf_pieces_slice_seam >= 1,
  @ref for_each_slice requires.
 */
 template <class Backend>
-inline constexpr std::uint64_t hkdf_pieces_update_max = std::numeric_limits<std::size_t>::max();
+inline constexpr std::uint64_t hkdf_pieces_update_max = SIZE_MAX;
 
 /**
  The most bytes an engine of HKDF over pieces on `Backend` hands its HMAC in one update: the
