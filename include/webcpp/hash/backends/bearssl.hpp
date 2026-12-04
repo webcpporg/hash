@@ -54,7 +54,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <span>
 
 #ifdef WEBCPP_HASH_BEARSSL_CANARY_CONFIGURATION
@@ -493,8 +492,7 @@ struct hkdf_pieces_engine<backends::bearssl, Hmac> {
 
     /** The most bytes of one update. */
     static constexpr std::uint64_t slice_max = hkdf_pieces_slice<backends::bearssl>;
-    static_assert(slice_max <= (std::numeric_limits<std::size_t>::max)(),
-                  "br_hmac_update takes every slice's length");
+    static_assert(slice_max <= SIZE_MAX, "br_hmac_update takes every slice's length");
 
     /**
      Feeds every byte of `input_pieces` to `mac_context`, in slices of at most @ref slice_max bytes.

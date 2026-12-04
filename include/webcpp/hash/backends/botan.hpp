@@ -92,7 +92,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <initializer_list>
-#include <limits>
 #include <memory>
 #include <new>
 #include <span>
@@ -154,7 +153,7 @@ struct backend_limits<backends::botan> {
     /** PBKDF2's output. */
     static constexpr std::uint64_t pbkdf2_output = no_limit;
     /** PBKDF2's iteration count, a `size_t` of Botan's (`PBKDF2_Family::from_params`). */
-    static constexpr std::uint64_t pbkdf2_iterations = (std::numeric_limits<std::size_t>::max)();
+    static constexpr std::uint64_t pbkdf2_iterations = SIZE_MAX;
     /** Argon2id's password. */
     static constexpr std::uint64_t argon2id_password = no_limit;
     /** Argon2id's salt. */
@@ -1354,8 +1353,7 @@ struct hkdf_pieces_engine<backends::botan, Hmac> {
 
     /** The most bytes of one update. */
     static constexpr std::uint64_t slice_max = hkdf_pieces_slice<backends::botan>;
-    static_assert(slice_max <= (std::numeric_limits<std::size_t>::max)(),
-                  "Botan's update takes every slice's length");
+    static_assert(slice_max <= SIZE_MAX, "Botan's update takes every slice's length");
 
     /**
      Makes Botan's HMAC over the hmac's hash, "HMAC(<hash>)", into `mac_object`; Botan throws

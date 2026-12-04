@@ -46,7 +46,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <span>
 
 namespace webcpp::hash {
@@ -108,7 +107,7 @@ template <class Backend>
     }
     // 128 r (N + p) bytes must fit size_t: N + p cannot wrap, N being at most 2^63.
     constexpr std::uint64_t block_bytes_count = 128;
-    constexpr std::uint64_t size_max = (std::numeric_limits<std::size_t>::max)();
+    constexpr std::uint64_t size_max = SIZE_MAX;
     if (exceeds(cost_n + parallelism_p, size_max / block_bytes_count / block_size_r)) {
         return error::invalid_parameters;
     }
