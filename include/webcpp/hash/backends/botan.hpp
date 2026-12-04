@@ -154,7 +154,7 @@ struct backend_limits<backends::botan> {
     /** PBKDF2's output. */
     static constexpr std::uint64_t pbkdf2_output = no_limit;
     /** PBKDF2's iteration count, a `size_t` of Botan's (`PBKDF2_Family::from_params`). */
-    static constexpr std::uint64_t pbkdf2_iterations = std::numeric_limits<std::size_t>::max();
+    static constexpr std::uint64_t pbkdf2_iterations = (std::numeric_limits<std::size_t>::max)();
     /** Argon2id's password. */
     static constexpr std::uint64_t argon2id_password = no_limit;
     /** Argon2id's salt. */
@@ -1354,7 +1354,7 @@ struct hkdf_pieces_engine<backends::botan, Hmac> {
 
     /** The most bytes of one update. */
     static constexpr std::uint64_t slice_max = hkdf_pieces_slice<backends::botan>;
-    static_assert(slice_max <= std::numeric_limits<std::size_t>::max(),
+    static_assert(slice_max <= (std::numeric_limits<std::size_t>::max)(),
                   "Botan's update takes every slice's length");
 
     /**
@@ -1443,7 +1443,7 @@ struct hkdf_pieces_engine<backends::botan, Hmac> {
                 mac_instance.update(static_cast<std::uint8_t>(block_counter));
                 mac_instance.final(std::span<std::uint8_t>(t_block.data(), t_block.size()));
                 std::size_t const copied_count =
-                    std::min(t_block.size(), output_key_material.size() - written_count);
+                    (std::min)(t_block.size(), output_key_material.size() - written_count);
                 std::copy_n(t_block.data(), copied_count,
                             output_key_material.data() + written_count);
                 written_count += copied_count;

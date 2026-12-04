@@ -158,7 +158,7 @@ inline void keccak_256::update(unsigned char const* input_data, std::size_t inpu
         return;
     }
     if (m_ > 0) {
-        std::size_t const absorbed_count = std::min(input_size, block_size - m_);
+        std::size_t const absorbed_count = (std::min)(input_size, block_size - m_);
         webcpp_hash_xkcp_add_bytes(state_.data(), input_data, m_, absorbed_count);
         input_data += absorbed_count;
         input_size -= absorbed_count;

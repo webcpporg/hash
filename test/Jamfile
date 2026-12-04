@@ -877,6 +877,13 @@ hash-run user_globals : user_globals_test.cpp
     <conditional>@botan-native-with-exceptions <toolset>msvc:<cxxflags>/bigobj
   : native ;
 
+# A bare <windows.h> before every public header: no header's max or min is
+# expanded as the macro (MSVC's C2589 otherwise), with every backend linked.
+hash-run windows_h : windows_h_test.cpp
+  : <library>/webcpp/hash//openssl <library>/third_party//bearssl
+    <library>/third_party//sodium
+  : native ;
+
 build-project messages ;
 
 # The canaries at link time, each C library's absence and another commit of

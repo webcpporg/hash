@@ -665,7 +665,7 @@ struct hkdf_pieces_engine<backends::openssl, Hmac> {
 
     /** The most bytes of one update. */
     static constexpr std::uint64_t slice_max = hkdf_pieces_slice<backends::openssl>;
-    static_assert(slice_max <= std::numeric_limits<std::size_t>::max(),
+    static_assert(slice_max <= (std::numeric_limits<std::size_t>::max)(),
                   "EVP_MAC_update takes every slice's length");
 
     /**
@@ -787,7 +787,7 @@ struct hkdf_pieces_engine<backends::openssl, Hmac> {
             EVP_MAC_CTX_free(block_context);
             if (call_succeeded) {
                 std::size_t const copied_count =
-                    std::min(t_block.size(), output_key_material.size() - written_count);
+                    (std::min)(t_block.size(), output_key_material.size() - written_count);
                 std::copy_n(t_block.data(), copied_count,
                             output_key_material.data() + written_count);
                 written_count += copied_count;
@@ -853,7 +853,7 @@ struct pbkdf2_engine<backends::openssl, Hmac> {
  1 KiB, a `size_t` (4,194,303 KiB on wasm32, where a larger m overflows it).
 */
 inline constexpr std::uint32_t openssl_argon2_max_memory_kibibytes = static_cast<std::uint32_t>(
-    std::min<std::uint64_t>(0xffffffffULL, std::numeric_limits<std::size_t>::max() / 1024));
+    std::min<std::uint64_t>(0xffffffffULL, (std::numeric_limits<std::size_t>::max)() / 1024));
 
 /**
  One Argon2 of OpenSSL, version 0x13 (its default), with one thread: OpenSSL's Argon2 runs its
@@ -1028,7 +1028,7 @@ struct scrypt_engine<backends::openssl> {
         std::span<std::uint8_t> output_bytes, std::span<std::uint8_t const> password_bytes,
         std::span<std::uint8_t const> salt_bytes, std::uint64_t cost_n, std::uint32_t block_size_r,
         std::uint32_t parallelism_p) noexcept {
-        std::uint64_t memory_limit = std::numeric_limits<std::uint64_t>::max();
+        std::uint64_t memory_limit = (std::numeric_limits<std::uint64_t>::max)();
         std::array<OSSL_PARAM, 7> ossl_params{
             openssl_octets("pass", password_bytes),
             openssl_octets("salt", salt_bytes),
