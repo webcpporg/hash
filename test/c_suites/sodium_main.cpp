@@ -42,6 +42,7 @@ namespace {
 // Makes the directory of results the working directory; false when it cannot.
 bool enter_results() {
 #ifdef __EMSCRIPTEN__
+    // clang-format off
     EM_ASM(
         {
             FS.mkdir('/test-data');
@@ -50,6 +51,7 @@ bool enter_results() {
             FS.mount(NODEFS, {root : UTF8ToString($1)}, UTF8ToString($1));
         },
         WEBCPP_SODIUM_TESTS, WEBCPP_SODIUM_RESULTS);
+    // clang-format on
 #endif
 #ifdef _WIN32
     return _chdir(WEBCPP_SODIUM_DIRECTORY) == 0;
