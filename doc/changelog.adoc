@@ -21,7 +21,7 @@ of every version are on webcpp's index page.
 * Added the library: Boost.Hash2's algorithms and HMAC under webcpp::hash's names, keccak_256 (Ethereum's), blake3 (keyed, key derivation, extendable output), `hash::formats::base58_with_checksum` (Base58Check over codecs), every result `+[[nodiscard]]+`.
 * Added HKDF (RFC 5869) and PBKDF2 (RFC 8018) on hash2, argon2id (RFC 9106), scrypt and Argon2i/Argon2id on sodium; keyed calls hold webcpp::secure's timing guard (DIT on arm64 Apple, Linux, Windows).
 * Added HKDF over byte pieces (hkdf_extract, hkdf_expand, hkdf and their async forms), with no cap; on the synchronous backends hash makes no buffer, heap or copy of the inputs.
-* Added backends::openssl (OpenSSL 3.5.9; native, wasip2, wasip3) and backends::botan (Botan 3.14.1, with exceptions), named in the call: their digests, MACs, key derivations and, on Botan, bcrypt.
+* Added backends::openssl (OpenSSL 3.5.10; native, wasip2, wasip3) and backends::botan (Botan 3.14.1, with exceptions), named in the call: their digests, MACs, key derivations and, on Botan, bcrypt.
 * Added backends::sodium (HKDF, BLAKE2b with its options, keyed BLAKE2b, SipHash, blake2b_subkey, SHA-2, SHA-3, SHAKE, TurboSHAKE, HMAC) and backends::bearssl (HKDF, MD5, SHA-1, SHA-2, MD5-SHA1, SHAKE, HMAC).
 * Added async.hpp, async_digest, async_hmac, async_hkdf_extract, async_hkdf_expand, async_hkdf, async_pbkdf2, async_argon2id, async_argon2 and async_scrypt over webcpp::asio, and backends::webcrypto, the browser's WebCrypto, for them on Emscripten.
 * Added each function's default backend, the first of hash2, xkcp, blake3 and sodium that has it; the guide, doc/capabilities.json, measurements, allocation tests and a keccak_224-512 proposal to Boost.Hash2.

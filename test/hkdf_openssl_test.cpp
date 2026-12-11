@@ -4,7 +4,7 @@
 // accompanying file LICENSE_1_0.txt or copy at
 // https://www.boost.org/LICENSE_1_0.txt)
 
-// HKDF on backends::openssl (OpenSSL 3.5.9's EVP_KDF "HKDF"): RFC 5869's seven cases and the three
+// HKDF on backends::openssl (OpenSSL 3.5.10's EVP_KDF "HKDF"): RFC 5869's seven cases and the three
 // cases of hkdf_hash2_test.cpp over SHA3-256, BLAKE2b and RIPEMD-160 through hkdf_extract,
 // hkdf_expand and hkdf; every hmac of spec 3.2's OpenSSL column against backends::hash2, the empty
 // inputs and the longest output among the shapes; the info of 32,768 bytes through OpenSSL and of

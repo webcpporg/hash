@@ -4,7 +4,7 @@
 // accompanying file LICENSE_1_0.txt or copy at
 // https://www.boost.org/LICENSE_1_0.txt)
 
-// The MACs of backends::openssl (spec 2.15): OpenSSL 3.5.9's default provider through
+// The MACs of backends::openssl (spec 2.15): OpenSSL 3.5.10's default provider through
 // EVP_MAC_fetch, EVP_MAC_init, EVP_MAC_update and EVP_MAC_final, each tag through mac:
 // - HMAC over every digest of a fixed size OpenSSL has: Wycheproof's HMAC files (SHA-1, the SHA-2,
 //   the SHA-3 and SM3), and Boost.Hash2's hmac<H> on random keys, inputs and tag sizes, H being
@@ -411,7 +411,7 @@ void check_kmac_evp_data() {
         BOOST_TEST_EQ(test::to_hex(reference_kmac(kmac)), expected);
         ++run;
     }
-    // At OpenSSL 3.5.9's pin.
+    // At OpenSSL 3.5.10's pin.
     evp::count_is("evpmac_common.txt", "KMAC stanzas computed", run, 20);
     evp::count_is("evpmac_common.txt", "KMAC stanzas of a short tag", short_tags, 2);
     evp::count_is("evpmac_common.txt", "KMAC stanzas refused", refused, 2);
@@ -600,7 +600,7 @@ void check_blake2_evp_data() {
         }
         ++(*name == "BLAKE2BMAC" ? blake2b_run : blake2s_run);
     }
-    // At OpenSSL 3.5.9's pin.
+    // At OpenSSL 3.5.10's pin.
     evp::count_is("evpmac_blake.txt", "BLAKE2BMAC stanzas computed", blake2b_run, 14);
     evp::count_is("evpmac_blake.txt", "BLAKE2SMAC stanzas computed", blake2s_run, 13);
     evp::count_is("evpmac_blake.txt", "stanzas left out", skipped, 14);
@@ -716,7 +716,7 @@ void check_siphash_evp_data() {
         }
         ++(tag_size == 8 ? run_8 : run_16);
     }
-    // At OpenSSL 3.5.9's pin.
+    // At OpenSSL 3.5.10's pin.
     evp::count_is("evpmac_siphash.txt", "SipHash-2-4 stanzas computed", run_8, 1);
     evp::count_is("evpmac_siphash.txt", "SipHash-2-4x stanzas computed", run_16, 24);
     evp::count_is("evpmac_siphash.txt", "stanzas left out", skipped, 2);

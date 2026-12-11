@@ -4,7 +4,7 @@
 // accompanying file LICENSE_1_0.txt or copy at
 // https://www.boost.org/LICENSE_1_0.txt)
 
-// The key derivations of standards on backends::openssl (OpenSSL 3.5.9's EVP_KDFs "KBKDF",
+// The key derivations of standards on backends::openssl (OpenSSL 3.5.10's EVP_KDFs "KBKDF",
 // "SSKDF" and "X963KDF"):
 // - every HMAC case of OpenSSL's evpkdf_kbkdf_counter.txt (NIST CAVP's counter-mode vectors: the
 //   raw fixed input in the context, no separator and no L, r of 8 to 32), every hash-form case of

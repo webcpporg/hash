@@ -4,7 +4,7 @@
 // accompanying file LICENSE_1_0.txt or copy at
 // https://www.boost.org/LICENSE_1_0.txt)
 
-// The digests of backends::openssl (spec 2.15): OpenSSL 3.5.9's default provider through
+// The digests of backends::openssl (spec 2.15): OpenSSL 3.5.10's default provider through
 // EVP_MD_fetch, EVP_DigestInit_ex2, EVP_DigestUpdate, EVP_DigestFinal_ex and EVP_DigestFinalXOF,
 // each tag through digest_of and through a hasher fed in random pieces (empty ones included):
 // - MD5, SHA-1, the six SHA-2, the four SHA-3, RIPEMD-160, BLAKE2s-256 and MD5-SHA1 (MD5 then

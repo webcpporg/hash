@@ -8,7 +8,7 @@
  The key derivations of NIST's and ANSI's standards, which formats and protocols name by their
  standard: `kbkdf`, SP 800-108's key-based KDF in counter mode over an HMAC; `sskdf`, SP 800-56C's
  one-step KDF over a digest (its hash form); and `x963kdf`, ANSI X9.63's KDF, which ECIES and the
- elliptic-curve key agreements of SEC 1 use. Each has `backends::openssl` (OpenSSL 3.5.9's
+ elliptic-curve key agreements of SEC 1 use. Each has `backends::openssl` (OpenSSL 3.5.10's
  `EVP_KDF` implementations "KBKDF", "SSKDF" and "X963KDF"; the program links
  `/webcpp/hash//openssl`, native, wasip2 and wasip3) and `backends::botan` (Botan 3.14.1's
  "SP800-108-Counter", "SP800-56A" and "KDF2"; `/third_party//botan`, native and Emscripten, with
