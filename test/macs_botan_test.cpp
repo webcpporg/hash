@@ -320,7 +320,7 @@ void check_kmac_evp_data() {
         }
         ++computed;
     }
-    // At OpenSSL 3.5.9's pin: 6 fixed-length cases computed, 14 XOF cases refused (and 2 of a
+    // At OpenSSL 3.5.10's pin: 6 fixed-length cases computed, 14 XOF cases refused (and 2 of a
     // 3-byte tag, under SP 800-185's floor, left out).
     BOOST_TEST_EQ(computed, 6U);
     BOOST_TEST_EQ(xof, 14U);

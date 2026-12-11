@@ -134,7 +134,7 @@ int main() {
             ++run;
         }
     }
-    // At OpenSSL 3.5.9's pin: 12 SHAKE cases, 6 of them past one block of the stream.
+    // At OpenSSL 3.5.10's pin: 12 SHAKE cases, 6 of them past one block of the stream.
     BOOST_TEST_EQ(run, 12U);
     BOOST_TEST_EQ(past_a_block, 6U);
     return webcpp::test::exit_status(boost::report_errors());

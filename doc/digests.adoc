@@ -603,7 +603,7 @@ A program needs it where a Chinese standard or regulator requires it: SM2
 signatures hash with it, and
 https://www.rfc-editor.org/rfc/rfc8998[RFC 8998] gives TLS 1.3 its ShangMi
 cipher suites. Elsewhere SHA-256 is the interoperable choice. hash has it on
-`backends::openssl`, OpenSSL 3.5.9's default provider, and on
+`backends::openssl`, OpenSSL 3.5.10's default provider, and on
 `backends::botan`, Botan 3.14.1's `SM3`; it has no default backend, so the
 call names one and the program links its library: `/webcpp/hash//openssl`
 (native, wasip2 and wasip3; OpenSSL is not built for Emscripten) or

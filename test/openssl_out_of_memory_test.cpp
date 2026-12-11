@@ -17,7 +17,7 @@
 // Argon2 does not check some of its allocations (its first hash and its first and last blocks), and
 // returns success over a wrong tag when one fails: backends::openssl answers a call during which
 // OpenSSL raised an error as a failure, whatever OpenSSL returned. A hasher's update and finish
-// allocate nothing on OpenSSL 3.5.9 (counted below), so no allocation can make them fail: the
+// allocate nothing on OpenSSL 3.5.10 (counted below), so no allocation can make them fail: the
 // hasher's failures reachable through this seam are its make's.
 
 #include <webcpp/hash/argon2.hpp>

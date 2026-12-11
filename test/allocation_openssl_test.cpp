@@ -21,7 +21,7 @@
 // Every call is counted and the totals asserted exactly against the call list written here; a
 // tag a wrong trait drops fails the static_assert on backend_has_v instead, and a tag OpenSSL
 // gains later is added here by hand. OpenSSL's allocations are outside the user's allocator (the
-// accepted departure); they are measured on OpenSSL 3.5.9 (native with assembly, wasip2 and wasip3
+// accepted departure); they are measured on OpenSSL 3.5.10 (native with assembly, wasip2 and wasip3
 // without it).
 
 #include <webcpp/hash/argon2.hpp>

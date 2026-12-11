@@ -4,7 +4,7 @@
 // accompanying file LICENSE_1_0.txt or copy at
 // https://www.boost.org/LICENSE_1_0.txt)
 
-// Argon2 on backends::openssl (OpenSSL 3.5.9's EVP_KDFs "ARGON2D", "ARGON2I" and "ARGON2ID", one
+// Argon2 on backends::openssl (OpenSSL 3.5.10's EVP_KDFs "ARGON2D", "ARGON2I" and "ARGON2ID", one
 // thread):
 // - RFC 9106, section 5's three cases (four lanes, a secret and associated data) through
 //   argon2<kdfs::argon2d, kdfs::argon2i, kdfs::argon2id>, the Argon2i and Argon2id ones also

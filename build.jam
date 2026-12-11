@@ -28,7 +28,7 @@ alias base58_with_checksum : : : : <library>hash <library>/webcpp/codecs//codecs
 
 # tag::openssl[]
 # OpenSSL, the backend backends::openssl: the superproject's source-built
-# OpenSSL 3.5.9 (/webcpp/third_party//openssl, static), the same archives as
+# OpenSSL 3.5.10 (/webcpp/third_party//openssl, static), the same archives as
 # /webcpp/crypto//openssl and /webcpp/asio//openssl name, with the define the
 # backend's header checks, on native, wasip2 and wasip3 (spec section 5.6).
 rule openssl-linked ( properties * )

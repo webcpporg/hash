@@ -122,7 +122,7 @@ void check_blake2s_mac() {
         }
         ++run;
     }
-    // At OpenSSL 3.5.9's pin: 12 cases the hash2 cell takes, 8 with a salt, a personalisation, a
+    // At OpenSSL 3.5.10's pin: 12 cases the hash2 cell takes, 8 with a salt, a personalisation, a
     // shorter tag or an expected failure.
     BOOST_TEST_EQ(run, 12U);
     BOOST_TEST_EQ(skipped, 8U);

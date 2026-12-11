@@ -4,7 +4,7 @@
 // accompanying file LICENSE_1_0.txt or copy at
 // https://www.boost.org/LICENSE_1_0.txt)
 
-// scrypt on backends::openssl (OpenSSL 3.5.9's EVP_KDF "SCRYPT", its memory limit maxmem_bytes
+// scrypt on backends::openssl (OpenSSL 3.5.10's EVP_KDF "SCRYPT", its memory limit maxmem_bytes
 // lifted): RFC 7914's first three cases, the first also with a password and a salt that are empty
 // spans whose data() is null; backends::sodium's scrypt on random passwords, salts, costs and
 // output sizes; OpenSSL's narrower limit on r p (its PBKDF2 takes 128 r p bytes as an int),

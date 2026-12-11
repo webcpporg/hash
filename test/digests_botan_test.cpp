@@ -307,7 +307,7 @@ bytes value_bytes(std::string const& value) {
     return test::from_hex(value);
 }
 
-// SHAKE: the SHAKE cases of evpmd_sha.txt (FIPS 202's examples, 12 at OpenSSL 3.5.9's pin, 6 of
+// SHAKE: the SHAKE cases of evpmd_sha.txt (FIPS 202's examples, 12 at OpenSSL 3.5.10's pin, 6 of
 // them past one rate block); Boost.Hash2's stream at random sizes from 1 to 700 bytes and at
 // 10,000.
 template <class Tag, class Shake>
@@ -654,7 +654,7 @@ int main() {
                                                              past_a_block);
     check_shake<digests::shake_256, boost::hash2::shake_256>("SHAKE256", 136, shake_run,
                                                              past_a_block);
-    // At OpenSSL 3.5.9's pin: 12 SHAKE cases, 6 of them past one block of the stream.
+    // At OpenSSL 3.5.10's pin: 12 SHAKE cases, 6 of them past one block of the stream.
     BOOST_TEST_EQ(shake_run, 12U);
     BOOST_TEST_EQ(past_a_block, 6U);
     check_blake2();

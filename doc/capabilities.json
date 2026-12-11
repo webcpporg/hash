@@ -91,7 +91,7 @@
             "name": "openssl",
             "tag": "backends::openssl",
             "macro": "OPENSSL",
-            "library": "OpenSSL 3.5.9",
+            "library": "OpenSSL 3.5.10",
             "licence": "Apache-2.0",
             "jamfile": "/webcpp/hash//openssl",
             "targets": [
@@ -398,7 +398,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -438,7 +438,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -486,7 +486,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -534,7 +534,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -582,7 +582,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -638,7 +638,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -678,7 +678,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         }
                     }
@@ -702,7 +702,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -734,7 +734,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         }
                     }
@@ -871,7 +871,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -919,7 +919,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -959,7 +959,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1007,7 +1007,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1063,7 +1063,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1119,7 +1119,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1233,7 +1233,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1265,7 +1265,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1297,7 +1297,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1329,7 +1329,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1560,7 +1560,7 @@
                             "partial": "a key, a salt or a personalisation: OpenSSL's BLAKE2B-512 digest is unkeyed BLAKE2b of 1 to 64 bytes (its parameter size), and its keyed BLAKE2b is the MAC BLAKE2BMAC",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1593,7 +1593,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1707,7 +1707,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1740,7 +1740,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1912,7 +1912,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -1944,7 +1944,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         }
                     }
@@ -1978,7 +1978,7 @@
                             "partial": "a key under 4 or over 512 bytes, a customisation over 512 bytes, or a tag over 2,097,151 bytes: OpenSSL's KMAC limits (kmac_prov.c)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2012,7 +2012,7 @@
                             "partial": "a key under 4 or over 512 bytes, a customisation over 512 bytes, or a tag over 2,097,151 bytes: OpenSSL's KMAC limits (kmac_prov.c)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2054,7 +2054,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2087,7 +2087,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         }
                     }
@@ -2401,7 +2401,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2442,7 +2442,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2491,7 +2491,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2540,7 +2540,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2589,7 +2589,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2646,7 +2646,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2687,7 +2687,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         }
                     }
@@ -2712,7 +2712,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2745,7 +2745,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2778,7 +2778,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2811,7 +2811,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2844,7 +2844,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2877,7 +2877,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2910,7 +2910,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2943,7 +2943,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2968,7 +2968,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -2993,7 +2993,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -3018,7 +3018,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -3043,7 +3043,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -3068,7 +3068,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property."
                             }
                         },
                         "botan": {
@@ -3356,7 +3356,7 @@
                             ],
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property."
                             }
                         },
                         "botan": {
@@ -3462,7 +3462,7 @@
                             ],
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property."
                             }
                         },
                         "botan": {
@@ -3583,7 +3583,7 @@
                             ],
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property."
                             }
                         },
                         "botan": {
@@ -3706,7 +3706,7 @@
                             ],
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC \"HMAC\"."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC \"HMAC\"."
                             }
                         },
                         "botan": {
@@ -3828,7 +3828,7 @@
                             ],
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC \"HMAC\"."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC \"HMAC\"."
                             }
                         },
                         "botan": {
@@ -3950,7 +3950,7 @@
                             ],
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC \"HMAC\"."
+                                "source": "OpenSSL 3.5.10: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC \"HMAC\"."
                             }
                         },
                         "botan": {
@@ -4054,7 +4054,7 @@
                             ],
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property."
                             }
                         },
                         "botan": {
@@ -4161,7 +4161,7 @@
                             "partial": "a key of more than INT_MAX bytes: OpenSSL takes HMAC's key length as an int (HMAC_Init_ex)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-KB.pod states no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-KB.pod states no constant-time property."
                             }
                         },
                         "botan": {
@@ -4212,7 +4212,7 @@
                             "partial": "a secret, an info or an output of more than 2^30 bytes: OpenSSL's SSKDF_MAX_INLEN (providers/implementations/kdfs/sskdf.c)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-SS.pod states no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-SS.pod states no constant-time property."
                             }
                         },
                         "botan": {
@@ -4247,7 +4247,7 @@
                             "partial": "a secret, an info or an output of more than 2^30 bytes: OpenSSL's SSKDF_MAX_INLEN (providers/implementations/kdfs/sskdf.c)",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-X963.pod states no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-X963.pod states no constant-time property."
                             }
                         },
                         "botan": {
@@ -4290,7 +4290,7 @@
                             "hmacs": null,
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property."
                             }
                         },
                         "botan": {
@@ -4324,7 +4324,7 @@
                             "partial": "m above 4,194,303 KiB on wasm32: OpenSSL sizes Argon2's memory, m blocks of 1 KiB, in a size_t",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property."
                             }
                         },
                         "botan": {
@@ -4359,7 +4359,7 @@
                             "partial": "m above 4,194,303 KiB on wasm32: OpenSSL sizes Argon2's memory, m blocks of 1 KiB, in a size_t",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property."
                             }
                         },
                         "botan": {
@@ -4394,7 +4394,7 @@
                             "partial": "m above 4,194,303 KiB on wasm32: OpenSSL sizes Argon2's memory, m blocks of 1 KiB, in a size_t",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property."
                             }
                         },
                         "botan": {
@@ -4438,7 +4438,7 @@
                             "partial": "r p of 2^24 or more, or a password, salt or output of more than INT_MAX bytes: OpenSSL passes them to PBKDF2, whose lengths are ints",
                             "constant_time": {
                                 "value": "not stated",
-                                "source": "OpenSSL 3.5.9: doc/man7/EVP_KDF-SCRYPT.pod states no constant-time property."
+                                "source": "OpenSSL 3.5.10: doc/man7/EVP_KDF-SCRYPT.pod states no constant-time property."
                             }
                         },
                         "botan": {

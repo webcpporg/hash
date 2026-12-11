@@ -321,7 +321,7 @@ a key or a key agreement's shared secret, never a password. For a new design
 HKDF is the better choice (<<hash-hkdf>>): it is as fast, it extracts, and
 WebCrypto and every library have it.
 
-They run on `backends::openssl` (OpenSSL 3.5.9's `EVP_KDF` implementations
+They run on `backends::openssl` (OpenSSL 3.5.10's `EVP_KDF` implementations
 "KBKDF", "SSKDF" and "X963KDF"), which a program names in the call and links
 as `/webcpp/hash//openssl`, on native, wasip2 and wasip3; and on
 `backends::botan` (Botan 3.14.1's `SP800-108-Counter`, `SP800-56A` and

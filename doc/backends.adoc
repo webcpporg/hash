@@ -52,7 +52,7 @@ states about its constant time. The backends:
 | every function of its cells
 
 | openssl
-| OpenSSL 3.5.9
+| OpenSSL 3.5.10
 | Apache-2.0
 | `/webcpp/hash//openssl`
 | native, wasip2, wasip3
@@ -2217,15 +2217,15 @@ What each backend's upstream states, and where:
 ** BearSSL upstream 7bea48e (v0.6-39), unchanged at webcpp's pin f8a2f3d: bearssl_hmac.h states constant time for br_hmac_outCT alone; mac calls br_hmac_out.
 ** BearSSL upstream 7bea48e (v0.6-39), unchanged at webcpp's pin f8a2f3d: bearssl_hmac.h states constant time for br_hmac_outCT alone; br_hkdf_* (src/kdf/hkdf.c) and HKDF over pieces call br_hmac_out.
 * openssl: not stated.
-** OpenSSL 3.5.9: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property.
-** OpenSSL 3.5.9: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property.
-** OpenSSL 3.5.9: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property.
-** OpenSSL 3.5.9: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC "HMAC".
-** OpenSSL 3.5.9: doc/man7/EVP_KDF-KB.pod states no constant-time property.
-** OpenSSL 3.5.9: doc/man7/EVP_KDF-SS.pod states no constant-time property.
-** OpenSSL 3.5.9: doc/man7/EVP_KDF-X963.pod states no constant-time property.
-** OpenSSL 3.5.9: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property.
-** OpenSSL 3.5.9: doc/man7/EVP_KDF-SCRYPT.pod states no constant-time property.
+** OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property.
+** OpenSSL 3.5.10: doc/man3/EVP_MAC.pod, doc/man7/EVP_MAC-HMAC.pod, EVP_MAC-KMAC.pod, EVP_MAC-BLAKE2.pod, EVP_MAC-Siphash.pod and providers/implementations/macs/ state no constant-time property.
+** OpenSSL 3.5.10: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property.
+** OpenSSL 3.5.10: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC "HMAC".
+** OpenSSL 3.5.10: doc/man7/EVP_KDF-KB.pod states no constant-time property.
+** OpenSSL 3.5.10: doc/man7/EVP_KDF-SS.pod states no constant-time property.
+** OpenSSL 3.5.10: doc/man7/EVP_KDF-X963.pod states no constant-time property.
+** OpenSSL 3.5.10: doc/man7/EVP_KDF-ARGON2.pod states that Argon2i's memory accesses are independent of the data and Argon2d's depend on it, and states no constant-time property.
+** OpenSSL 3.5.10: doc/man7/EVP_KDF-SCRYPT.pod states no constant-time property.
 * botan: not stated.
 ** Botan 3.14.1: doc/api_ref/hash.rst states no constant-time property of this hash, and its source (src/lib/hash/) none.
 ** Botan 3.14.1: doc/api_ref/hash.rst states no constant-time property of SHAKE or of its XOF interface, and its source (src/lib/xof/shake_xof/) none.

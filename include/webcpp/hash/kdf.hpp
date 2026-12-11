@@ -216,16 +216,16 @@ inline constexpr bool backend_has_v<backends::sodium, kdfs::argon2id, argon2_par
 template <>
 inline constexpr bool backend_has_v<backends::sodium, kdfs::scrypt, void> = true;
 
-/** backends::openssl has the function argon2id (OpenSSL 3.5.9's `EVP_KDF` "ARGON2ID"). */
+/** backends::openssl has the function argon2id (OpenSSL 3.5.10's `EVP_KDF` "ARGON2ID"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, kdfs::argon2id, void> = true;
 
-/** backends::openssl has scrypt (OpenSSL 3.5.9's `EVP_KDF` "SCRYPT"). */
+/** backends::openssl has scrypt (OpenSSL 3.5.10's `EVP_KDF` "SCRYPT"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, kdfs::scrypt, void> = true;
 
 /**
- backends::openssl has SP 800-108's KBKDF in counter mode (OpenSSL 3.5.9's `EVP_KDF` "KBKDF") over
+ backends::openssl has SP 800-108's KBKDF in counter mode (OpenSSL 3.5.10's `EVP_KDF` "KBKDF") over
  every alias of `hmac.hpp` but `hmac_ripemd_128`.
 */
 template <class Hmac>
@@ -233,28 +233,28 @@ inline constexpr bool backend_has_v<backends::openssl, kdfs::kbkdf_hmac, Hmac> =
     detail::openssl_hmac_v<Hmac>;
 
 /**
- backends::openssl has SP 800-56C's one-step KDF over a digest (OpenSSL 3.5.9's `EVP_KDF` "SSKDF"),
+ backends::openssl has SP 800-56C's one-step KDF over a digest (OpenSSL 3.5.10's `EVP_KDF` "SSKDF"),
  the function `sskdf`, which takes a digest, not an hmac.
 */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, kdfs::sskdf, void> = true;
 
 /**
- backends::openssl has ANSI X9.63's KDF (OpenSSL 3.5.9's `EVP_KDF` "X963KDF"), the function
+ backends::openssl has ANSI X9.63's KDF (OpenSSL 3.5.10's `EVP_KDF` "X963KDF"), the function
  `x963kdf`, which takes a digest, not an hmac.
 */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, kdfs::x963kdf, void> = true;
 
-/** backends::openssl has Argon2d with every parameter (OpenSSL 3.5.9's `EVP_KDF` "ARGON2D"). */
+/** backends::openssl has Argon2d with every parameter (OpenSSL 3.5.10's `EVP_KDF` "ARGON2D"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, kdfs::argon2d, argon2_parameters> = true;
 
-/** backends::openssl has Argon2i with every parameter (OpenSSL 3.5.9's `EVP_KDF` "ARGON2I"). */
+/** backends::openssl has Argon2i with every parameter (OpenSSL 3.5.10's `EVP_KDF` "ARGON2I"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, kdfs::argon2i, argon2_parameters> = true;
 
-/** backends::openssl has Argon2id with every parameter (OpenSSL 3.5.9's `EVP_KDF` "ARGON2ID"). */
+/** backends::openssl has Argon2id with every parameter (OpenSSL 3.5.10's `EVP_KDF` "ARGON2ID"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, kdfs::argon2id, argon2_parameters> = true;
 
@@ -481,209 +481,211 @@ inline constexpr bool backend_has_v<backends::sodium, digests::turboshake_128, v
 template <>
 inline constexpr bool backend_has_v<backends::sodium, digests::turboshake_256, void> = true;
 
-/** backends::openssl has `digests::md5` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::md5` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::md5, void> = true;
 
-/** backends::openssl has `digests::sha1` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha1` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha1, void> = true;
 
-/** backends::openssl has `digests::sha2_224` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha2_224` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha2_224, void> = true;
 
-/** backends::openssl has `digests::sha2_256` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha2_256` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha2_256, void> = true;
 
-/** backends::openssl has `digests::sha2_384` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha2_384` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha2_384, void> = true;
 
-/** backends::openssl has `digests::sha2_512` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha2_512` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha2_512, void> = true;
 
-/** backends::openssl has `digests::sha2_512_224` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha2_512_224` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha2_512_224, void> = true;
 
-/** backends::openssl has `digests::sha2_512_256` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha2_512_256` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha2_512_256, void> = true;
 
-/** backends::openssl has `digests::sha3_224` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha3_224` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha3_224, void> = true;
 
-/** backends::openssl has `digests::sha3_256` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha3_256` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha3_256, void> = true;
 
-/** backends::openssl has `digests::sha3_384` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha3_384` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha3_384, void> = true;
 
-/** backends::openssl has `digests::sha3_512` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sha3_512` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sha3_512, void> = true;
 
 /**
- backends::openssl has `digests::shake_128` (OpenSSL 3.5.9's `EVP_MD`, `EVP_DigestFinalXOF`), with
+ backends::openssl has `digests::shake_128` (OpenSSL 3.5.10's `EVP_MD`, `EVP_DigestFinalXOF`), with
  any output size.
 */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::shake_128, void> = true;
 
 /**
- backends::openssl has `digests::shake_256` (OpenSSL 3.5.9's `EVP_MD`, `EVP_DigestFinalXOF`), with
+ backends::openssl has `digests::shake_256` (OpenSSL 3.5.10's `EVP_MD`, `EVP_DigestFinalXOF`), with
  any output size.
 */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::shake_256, void> = true;
 
-/** backends::openssl has `digests::keccak_224` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::keccak_224` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::keccak_224, void> = true;
 
-/** backends::openssl has `digests::keccak_256` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::keccak_256` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::keccak_256, void> = true;
 
-/** backends::openssl has `digests::keccak_384` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::keccak_384` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::keccak_384, void> = true;
 
-/** backends::openssl has `digests::keccak_512` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::keccak_512` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::keccak_512, void> = true;
 
-/** backends::openssl has `digests::blake2s_256` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::blake2s_256` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::blake2s_256, void> = true;
 
-/** backends::openssl has `digests::ripemd_160` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::ripemd_160` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::ripemd_160, void> = true;
 
-/** backends::openssl has `digests::md5_sha1` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::md5_sha1` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::md5_sha1, void> = true;
 
-/** backends::openssl has `digests::sm3` (OpenSSL 3.5.9's `EVP_MD`). */
+/** backends::openssl has `digests::sm3` (OpenSSL 3.5.10's `EVP_MD`). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, digests::sm3, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::md5>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::md5>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::md5>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha1>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha1>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha1>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha2_224>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha2_224>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha2_224>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha2_256>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha2_256>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha2_256>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha2_384>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha2_384>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha2_384>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha2_512>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha2_512>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha2_512>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha2_512_224>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha2_512_224>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC").
+ */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha2_512_224>, void> =
     true;
 
-/** backends::openssl has `macs::hmac<digests::sha2_512_256>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha2_512_256>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC").
+ */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha2_512_256>, void> =
     true;
 
-/** backends::openssl has `macs::hmac<digests::sha3_224>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha3_224>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha3_224>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha3_256>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha3_256>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha3_256>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha3_384>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha3_384>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha3_384>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::sha3_512>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sha3_512>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sha3_512>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::keccak_224>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::keccak_224>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::keccak_224>, void> =
     true;
 
-/** backends::openssl has `macs::hmac<digests::keccak_256>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::keccak_256>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::keccak_256>, void> =
     true;
 
-/** backends::openssl has `macs::hmac<digests::keccak_384>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::keccak_384>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::keccak_384>, void> =
     true;
 
-/** backends::openssl has `macs::hmac<digests::keccak_512>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::keccak_512>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::keccak_512>, void> =
     true;
 
-/** backends::openssl has `macs::hmac<digests::ripemd_160>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::ripemd_160>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::ripemd_160>, void> =
     true;
 
-/** backends::openssl has `macs::hmac<digests::blake2b>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::blake2b>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::blake2b>, void> = true;
 
-/** backends::openssl has `macs::hmac<digests::blake2s_256>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::blake2s_256>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::blake2s_256>, void> =
     true;
 
-/** backends::openssl has `macs::hmac<digests::sm3>` (OpenSSL 3.5.9's `EVP_MAC` "HMAC"). */
+/** backends::openssl has `macs::hmac<digests::sm3>` (OpenSSL 3.5.10's `EVP_MAC` "HMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::hmac<digests::sm3>, void> = true;
 
-/** backends::openssl has `macs::kmac_128` (OpenSSL 3.5.9's `EVP_MAC` "KMAC-128"). */
+/** backends::openssl has `macs::kmac_128` (OpenSSL 3.5.10's `EVP_MAC` "KMAC-128"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::kmac_128, void> = true;
 
-/** backends::openssl has `macs::kmac_256` (OpenSSL 3.5.9's `EVP_MAC` "KMAC-256"). */
+/** backends::openssl has `macs::kmac_256` (OpenSSL 3.5.10's `EVP_MAC` "KMAC-256"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::kmac_256, void> = true;
 
-/** backends::openssl has `macs::siphash_2_4` (OpenSSL 3.5.9's `EVP_MAC` "SIPHASH"). */
+/** backends::openssl has `macs::siphash_2_4` (OpenSSL 3.5.10's `EVP_MAC` "SIPHASH"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::siphash_2_4, void> = true;
 
-/** backends::openssl has `macs::siphash_2_4x` (OpenSSL 3.5.9's `EVP_MAC` "SIPHASH"). */
+/** backends::openssl has `macs::siphash_2_4x` (OpenSSL 3.5.10's `EVP_MAC` "SIPHASH"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::siphash_2_4x, void> = true;
 
-/** backends::openssl has `macs::blake2b_mac` (OpenSSL 3.5.9's `EVP_MAC` "BLAKE2BMAC"). */
+/** backends::openssl has `macs::blake2b_mac` (OpenSSL 3.5.10's `EVP_MAC` "BLAKE2BMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::blake2b_mac, void> = true;
 
-/** backends::openssl has `macs::blake2s_mac` (OpenSSL 3.5.9's `EVP_MAC` "BLAKE2SMAC"). */
+/** backends::openssl has `macs::blake2s_mac` (OpenSSL 3.5.10's `EVP_MAC` "BLAKE2SMAC"). */
 template <>
 inline constexpr bool backend_has_v<backends::openssl, macs::blake2s_mac, void> = true;
 

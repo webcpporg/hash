@@ -6,7 +6,7 @@
 
 /**
  `backends::openssl`: HKDF (RFC 5869), PBKDF2 (RFC 8018), scrypt (RFC 7914) and Argon2 (RFC 9106)
- of OpenSSL 3.5.9, its `EVP_KDF` implementations "HKDF", "PBKDF2", "SCRYPT", "ARGON2D", "ARGON2I"
+ of OpenSSL 3.5.10, its `EVP_KDF` implementations "HKDF", "PBKDF2", "SCRYPT", "ARGON2D", "ARGON2I"
  and "ARGON2ID", HKDF over pieces (`hkdf_extract`, `hkdf_expand` and `hkdf` over `byte_pieces`)
  over its `EVP_MAC` "HMAC", the digests of its default provider through `EVP_MD` and its MACs
  through `EVP_MAC`, built from `third_party/libs/openssl` by `/webcpp/hash//openssl`, static, on
@@ -35,13 +35,13 @@
  context is freed; the salt is freed without being cleared (OpenSSL clears it only when built
  with `OPENSSL_PEDANTIC_ZEROIZATION`). OpenSSL documents `EVP_MD_CTX_free` as cleaning up and
  freeing a digest's context and `EVP_MAC_CTX_free` as freeing a MAC's, not as clearing them; as
- read at 3.5.9, its HMAC, KMAC and BLAKE2 MACs clear their copy of the key when freed (the BLAKE2
+ read at 3.5.10, its HMAC, KMAC and BLAKE2 MACs clear their copy of the key when freed (the BLAKE2
  MACs' first block, which holds the key too, only once the tag is computed, not when a call fails
  before), and its SipHash frees its keyed state without clearing it. Its default initialisation, on
  the first call, reads the configuration file of the directory it was configured with, as any
  program of OpenSSL does.
 
- Its limits: OpenSSL 3.5.9 holds some lengths in an `int`, so the public functions refuse,
+ Its limits: OpenSSL 3.5.10 holds some lengths in an `int`, so the public functions refuse,
  before OpenSSL is called, PBKDF2's output (`invalid_output_size`), password and salt
  (`input_too_long`), HKDF's salt (`input_too_long`) and scrypt's password, salt
  (`input_too_long`) and output (`invalid_output_size`) of more than `INT_MAX` bytes, scrypt's
@@ -105,7 +105,7 @@
 namespace webcpp::hash::backends {
 
 /**
- OpenSSL 3.5.9's HKDF, PBKDF2, digests and MACs, through `/webcpp/hash//openssl`, on native,
+ OpenSSL 3.5.10's HKDF, PBKDF2, digests and MACs, through `/webcpp/hash//openssl`, on native,
  wasip2 and wasip3; never a default backend.
 */
 struct openssl {};
@@ -118,7 +118,7 @@ namespace webcpp::hash::detail {
 inline constexpr std::uint64_t openssl_int_max = INT_MAX;
 
 /**
- The limits of backends::openssl: `INT_MAX` bytes wherever OpenSSL 3.5.9 holds a
+ The limits of backends::openssl: `INT_MAX` bytes wherever OpenSSL 3.5.10 holds a
  length in an `int` (this header's comment lists them), Argon2's `uint32_t` lengths; no limit
  elsewhere.
 */
@@ -171,7 +171,7 @@ struct openssl_md_kind {
 };
 
 /**
- OpenSSL's name of a tag of `digests`, its `value`: the first of the names OpenSSL 3.5.9's default
+ OpenSSL's name of a tag of `digests`, its `value`: the first of the names OpenSSL 3.5.10's default
  provider gives it (`providers/implementations/include/prov/names.h`, `PROV_NAMES_*`), which
  `EVP_MD_fetch` and the key derivations' parameter "digest" take; `xof`, whether
  `EVP_DigestFinalXOF` finishes it. Declared for every tag, defined for each tag of the default
@@ -1128,7 +1128,7 @@ private:
 
 /**
  A digest of `digests` on backends::openssl (its interface is @ref digest_engine), over the
- `EVP_MD` of OpenSSL 3.5.9 that @ref openssl_md_name names. `init` makes an `EVP_MD_CTX`
+ `EVP_MD` of OpenSSL 3.5.10 that @ref openssl_md_name names. `init` makes an `EVP_MD_CTX`
  (`EVP_MD_CTX_new`, through OpenSSL's allocator), fetches the digest (`EVP_MD_fetch`) and starts it
  (`EVP_DigestInit_ex2`, which keeps its own reference to the digest); `update` is
  `EVP_DigestUpdate`; `finish` is `EVP_DigestFinal_ex`, or `EVP_DigestFinalXOF` for an
@@ -1391,7 +1391,7 @@ struct digest_engine<backends::openssl, digests::blake2b>
 };
 
 /**
- OpenSSL's name of a tag of `macs`, its `value`: the first of the names OpenSSL 3.5.9's default
+ OpenSSL's name of a tag of `macs`, its `value`: the first of the names OpenSSL 3.5.10's default
  provider gives the MAC (`PROV_NAMES_*`), which `EVP_MAC_fetch` takes. Declared for every tag,
  defined for each tag backends::openssl has.
 
