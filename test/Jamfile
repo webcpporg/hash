@@ -116,7 +116,8 @@ webcpp.headers-alone hash : ../include : hash/backends/sodium.hpp
 # webcpp::codecs, so that every public header compiles with these options
 # (the lint's aggregate translation unit, tools/lint/compile_commands.py).
 webcpp.headers-alone hash : ../include : hash/backends/openssl.hpp
-  : <library>/webcpp/hash//openssl <library>/third_party//xkcp
+  : <target-os>darwin:<define>WEBCPP_HASH_HAS_BITCOIN_CRYPTO=1 <target-os>linux:<define>WEBCPP_HASH_HAS_BITCOIN_CRYPTO=1
+    <library>/webcpp/hash//openssl <library>/third_party//xkcp
     <library>/third_party//blake3 <library>/third_party//bearssl
     <library>/third_party//sodium <library>/webcpp/asio//asio
     <library>/webcpp/codecs//codecs <conditional>@botan-native-with-exceptions
@@ -900,3 +901,27 @@ build-project ../bench ;
 
 # The C libraries' own suites, in the own lane c-suites.
 build-project c_suites ;
+
+webcpp.headers-alone hash : ../include : hash/backends/bitcoin_crypto.hpp hash/accumulators/muhash3072.hpp hash/detail/bitcoin_crypto_bridge.hpp
+      : <define>WEBCPP_HASH_HAS_BITCOIN_CRYPTO=1 : native ;
+
+# The optional native provider first appeared in the superproject alongside
+# these tests. Older superproject checkouts can still build the base library.
+import os ;
+import path ;
+if [ os.name ] in MACOSX LINUX && [ path.exists $(WEBCPP_ROOT)/tools/bitcoin/check.py ]
+{
+    .bitcoin = <library>/webcpp/hash//bitcoin_crypto ;
+    hash-run bitcoin_crypto_failure : bitcoin_crypto_failure_test.cpp
+      : <define>WEBCPP_HASH_HAS_BITCOIN_CRYPTO=1 <define>WEBCPP_SECURE_TEST_WIPE_RECORD
+      : native ;
+    hash-run bitcoin_crypto_async : async_post_test.cpp
+      : $(.bitcoin) <library>/webcpp/asio//asio <library>/third_party//sodium : native ;
+    hash-run bitcoin_crypto : bitcoin_crypto_test.cpp bitcoin_crypto_keyed_test.cpp
+      : $(.bitcoin) <threading>multi : native ;
+    hash-run muhash3072 : muhash3072_test.cpp : $(.bitcoin) : native ;
+    hash-run bitcoin_crypto_wipe : bitcoin_crypto_wipe_test.cpp
+      : $(.bitcoin) <define>WEBCPP_SECURE_TEST_WIPE_RECORD : native ;
+    hash-run timing_coverage_bitcoin_crypto : timing_coverage_bitcoin_crypto_test.cpp
+      : $(.bitcoin) $(.hash-tables) : native ;
+}

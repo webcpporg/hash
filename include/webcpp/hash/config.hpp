@@ -56,6 +56,11 @@
 */
 #define WEBCPP_HASH_HAS_BLAKE3 1
 #pragma pop_macro("WEBCPP_HASH_HAS_BLAKE3")
+#pragma push_macro("WEBCPP_HASH_HAS_BITCOIN_CRYPTO")
+#undef WEBCPP_HASH_HAS_BITCOIN_CRYPTO
+/** Defined by `/webcpp/hash//bitcoin_crypto` for the optional native provider. */
+#define WEBCPP_HASH_HAS_BITCOIN_CRYPTO 1
+#pragma pop_macro("WEBCPP_HASH_HAS_BITCOIN_CRYPTO")
 #pragma push_macro("WEBCPP_HASH_HAS_SODIUM")
 #undef WEBCPP_HASH_HAS_SODIUM
 /**
@@ -173,6 +178,9 @@ namespace webcpp::hash::backends {
  engines (`digest_of`, `hasher`, `mac`) over its algorithms.
 */
 struct hash2;
+
+/** Bitcoin Core's opt-in native crypto provider. */
+struct bitcoin_crypto;
 /** libsodium, built from its sources by `/third_party//sodium`. */
 struct sodium;  // NOLINT(bugprone-forward-declaration-namespace)
 /** BearSSL, built from its sources by `/third_party//bearssl`. */

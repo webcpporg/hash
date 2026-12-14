@@ -292,6 +292,9 @@ template <class Mac, class Backend = default_backend<Mac>>
 #ifdef WEBCPP_HASH_HAS_OPENSSL
 #include <webcpp/hash/backends/openssl.hpp>
 #endif
+#ifdef WEBCPP_HASH_HAS_BITCOIN_CRYPTO
+#include <webcpp/hash/backends/bitcoin_crypto.hpp>
+#endif
 #ifdef WEBCPP_HASH_HAS_BOTAN
 #include <webcpp/hash/backends/botan.hpp>
 #endif

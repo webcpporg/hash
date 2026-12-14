@@ -8,7 +8,7 @@
         "hmacs": "The hmac columns of a function over an hmac: the aliases of <webcpp/hash/hmac.hpp>, and \"other\", hmac<H> over any other Boost.Hash2 hash whose result is a digest.",
         "algorithms[]": "One row group of spec 3.5: name, macro (the algorithm's word in upper case), tag (its kdfs:: type, or null), chapter (the documentation's chapter: digests, macs, kdfs, password_hashing, non-cryptographic), standard, functions.",
         "functions[]": "One public name: name (a type's or function's own name; a family's row is named by its qualified tag, as digests::sha2_256 or macs::hmac<digests::sha2_256>), form (present only on a row of another form of a function the table also has without it: \"pieces\", the overloads of hkdf_extract, hkdf_expand and hkdf whose input keying material and application info are byte_pieces, each with its own tag of kdfs; a row is keyed by its name and form, and the documentation names it \"<name> over pieces\"), kind (\"type\": a Boost.Hash2-form type; \"function\": a function template with a Backend parameter; \"digest\": a tag of digest_of and hasher; \"mac\": a tag of mac; \"kdf\": a variant of argon2), header, default (for a function or a family's tag, the backend default_backend names when the call names none, null for a tag with no default (detail::no_default) and for a type; every default has its cell), backends.",
-        "backends{}": "Per backend name, the cell: since (the increment it came with, 1 to 7), hmacs (the columns it has, or null for a function or type that takes no hmac), partial (only on a cell that refuses some values the family accepts: what it refuses, with unsupported_by_backend, or, for a backend's narrower limits in its backend_limits (backends::webcrypto's, backends::botan's PBKDF2 count on wasm32), with the error they name), constant_time {value: \"yes\", \"no\" or \"not stated\", source: where upstream says so, or what was read and says nothing}. A cell holds on every target of its backend."
+        "backends{}": "Per backend name, the cell: since (the increment it came with, 1 to 8), hmacs (the columns it has, or null for a function or type that takes no hmac), partial (only on a cell that refuses some values the family accepts: what it refuses, with unsupported_by_backend, or, for a backend's narrower limits in its backend_limits (backends::webcrypto's, backends::botan's PBKDF2 count on wasm32), with the error they name), constant_time {value: \"yes\", \"no\" or \"not stated\", source: where upstream says so, or what was read and says nothing}. A cell holds on every target of its backend."
     },
     "targets": [
         "native",
@@ -214,6 +214,17 @@
                 "emscripten"
             ],
             "asynchronous_only": true
+        },
+        {
+            "name": "bitcoin_crypto",
+            "tag": "backends::bitcoin_crypto",
+            "macro": "BITCOIN_CRYPTO",
+            "library": "Bitcoin Core 31.1 at 9be056a",
+            "licence": "MIT",
+            "jamfile": "/webcpp/hash//bitcoin_crypto",
+            "targets": [
+                "native"
+            ]
         }
     ],
     "hmacs": [
@@ -456,6 +467,14 @@
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
                             }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": null,
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
+                            }
                         }
                     }
                 },
@@ -551,6 +570,14 @@
                             "constant_time": {
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
+                            }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": null,
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
                             }
                         }
                     }
@@ -655,6 +682,14 @@
                             "constant_time": {
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
+                            }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": null,
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
                             }
                         }
                     }
@@ -928,6 +963,14 @@
                             "constant_time": {
                                 "value": "not stated",
                                 "source": "Botan 3.14.1: doc/api_ref/hash.rst states no constant-time property of this hash, and its source (src/lib/hash/) none."
+                            }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": null,
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
                             }
                         }
                     }
@@ -1717,6 +1760,14 @@
                                 "value": "not stated",
                                 "source": "Botan 3.14.1: doc/api_ref/hash.rst states no constant-time property of this hash, and its source (src/lib/hash/) none."
                             }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": null,
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
+                            }
                         }
                     }
                 }
@@ -1921,6 +1972,14 @@
                             "constant_time": {
                                 "value": "not stated",
                                 "source": "Botan 3.14.1: doc/api_ref/message_auth_codes.rst states no constant-time property of this MAC, and its source (src/lib/mac/) none."
+                            }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": null,
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
                             }
                         }
                     }
@@ -2558,6 +2617,14 @@
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
                             }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": null,
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
+                            }
                         }
                     }
                 },
@@ -2663,6 +2730,14 @@
                             "constant_time": {
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
+                            }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": null,
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
                             }
                         }
                     }
@@ -3394,6 +3469,17 @@
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
                             }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": [
+                                "hmac_sha2_256",
+                                "hmac_sha2_512"
+                            ],
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
+                            }
                         }
                     }
                 },
@@ -3499,6 +3585,17 @@
                             "constant_time": {
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
+                            }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": [
+                                "hmac_sha2_256",
+                                "hmac_sha2_512"
+                            ],
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
                             }
                         }
                     }
@@ -3622,6 +3719,17 @@
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
                             }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": [
+                                "hmac_sha2_256",
+                                "hmac_sha2_512"
+                            ],
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
+                            }
                         }
                     }
                 },
@@ -3743,6 +3851,17 @@
                             "constant_time": {
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
+                            }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": [
+                                "hmac_sha2_256",
+                                "hmac_sha2_512"
+                            ],
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
                             }
                         }
                     }
@@ -3866,6 +3985,17 @@
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
                             }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": [
+                                "hmac_sha2_256",
+                                "hmac_sha2_512"
+                            ],
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
+                            }
                         }
                     }
                 },
@@ -3987,6 +4117,17 @@
                             "constant_time": {
                                 "value": "not stated",
                                 "source": "The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none."
+                            }
+                        },
+                        "bitcoin_crypto": {
+                            "since": 8,
+                            "hmacs": [
+                                "hmac_sha2_256",
+                                "hmac_sha2_512"
+                            ],
+                            "constant_time": {
+                                "value": "not stated",
+                                "source": "Bitcoin Core 31.1, src/crypto. No general timing guarantee."
                             }
                         }
                     }

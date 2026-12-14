@@ -76,9 +76,10 @@ std::string read_text(std::string const& path) {
     return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 }
 
-using backend_tags = std::tuple<hash::backends::hash2, hash::backends::xkcp, hash::backends::blake3,
-                                hash::backends::sodium, hash::backends::bearssl,
-                                hash::backends::openssl, hash::backends::botan>;
+using backend_tags =
+    std::tuple<hash::backends::hash2, hash::backends::xkcp, hash::backends::blake3,
+               hash::backends::sodium, hash::backends::bearssl, hash::backends::openssl,
+               hash::backends::botan, hash::backends::bitcoin_crypto>;
 
 // Whether backend_has_v holds the file's cells of Backend in this program: always, but for
 // backends::botan, whose header declares its cells only where the program links Botan with
@@ -364,8 +365,9 @@ void check_backend_fields(json::object const& table) {
         // A backend with exceptions only is linked by a program of its own Jamfile line, which
         // the program without it leaves out on a target the backend has: linked here, it holds
         // this target.
-        bool const agrees =
-            is_exceptions_only(b.as_object()) ? !here || on_this_target : on_this_target == here;
+        bool const agrees = (is_exceptions_only(b.as_object()) || name == "bitcoin_crypto")
+                                ? !here || on_this_target
+                                : on_this_target == here;
         if (!BOOST_TEST(agrees)) {
             std::cerr << "  the targets of " << name << " on " << this_target() << '\n';
         }
@@ -405,7 +407,7 @@ void check_defaults(json::object const& table) {
     }
 }
 
-// Every cell is of an increment, 1 to 7, states its constant time, says what it refuses when it is
+// Every cell is of an increment, 1 to 8, states its constant time, says what it refuses when it is
 // partial, and, for a function with a Backend parameter or a family's tag, names a backend with a
 // tag.
 void check_cell_fields(json::object const& table, names const& tagged) {
@@ -425,7 +427,7 @@ void check_cell_fields(json::object const& table, names const& tagged) {
             bool const partial_fine =
                 partial == nullptr || (partial->is_string() && !partial->as_string().empty());
             auto const since = c.at("since").as_int64();
-            bool const fine = since >= 1 && since <= 7 && stated && source != nullptr &&
+            bool const fine = since >= 1 && since <= 8 && stated && source != nullptr &&
                               source->is_string() && !source->as_string().empty() && partial_fine &&
                               (!is_function || tagged.contains(backend.key()));
             if (!BOOST_TEST(fine)) {
@@ -665,8 +667,9 @@ void check_names(json::object const& table) {
     for (auto const& backend : table.at("backends").as_array()) {
         backends.emplace_back(backend.at("name").as_string());
     }
-    BOOST_TEST((backends == std::vector<std::string>{"hash2", "xkcp", "blake3", "sodium", "bearssl",
-                                                     "openssl", "botan", "webcrypto"}));
+    BOOST_TEST(
+        (backends == std::vector<std::string>{"hash2", "xkcp", "blake3", "sodium", "bearssl",
+                                              "openssl", "botan", "webcrypto", "bitcoin_crypto"}));
 
     std::vector<std::string> hmacs;
     for (auto const& hmac : table.at("hmacs").as_array()) {
@@ -799,8 +802,8 @@ names named_in(std::string_view text) {
     for (std::size_t at = text.find(prefix); at != std::string_view::npos;
          at = text.find(prefix, at + 1)) {
         std::size_t end = at + prefix.size();
-        while (end < text.size() &&
-               ((text[end] >= 'a' && text[end] <= 'z') || (text[end] >= '0' && text[end] <= '9'))) {
+        while (end < text.size() && (text[end] == '_' || (text[end] >= 'a' && text[end] <= 'z') ||
+                                     (text[end] >= '0' && text[end] <= '9'))) {
             ++end;
         }
         found.emplace(text.substr(at + prefix.size(), end - at - prefix.size()));
@@ -919,6 +922,13 @@ std::vector<refusal> const& refusals() {
             .header = "detail/engines.hpp",
             .start = "backends::bearssl needs BearSSL.",
             .backend = "bearssl",
+            .functions = {},
+            .hmacs = {},
+        },
+        {
+            .header = "detail/engines.hpp",
+            .start = "backends::bitcoin_crypto needs Bitcoin Core.",
+            .backend = "bitcoin_crypto",
             .functions = {},
             .hmacs = {},
         },

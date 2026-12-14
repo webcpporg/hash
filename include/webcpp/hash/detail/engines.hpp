@@ -174,7 +174,8 @@ struct hkdf_engine {
     static_assert(
         std::is_same_v<Backend, backends::webcrypto>,
         "webcpp::hash: this backend has no HKDF. The backends that have HKDF: "
-        "backends::hash2 (every hmac), backends::sodium (hmac_sha2_256, hmac_sha2_512), "
+        "backends::hash2 (every hmac), backends::bitcoin_crypto and backends::sodium "
+        "(hmac_sha2_256, hmac_sha2_512), "
         "backends::bearssl (MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512; hkdf alone), "
         "backends::openssl (every hmac but hmac_ripemd_128) and backends::botan (every hmac "
         "but hmac_ripemd_128 and hmac_sha2_512_224).");
@@ -289,7 +290,8 @@ struct hkdf_pieces_engine {
     static_assert(std::is_same_v<Backend, backends::webcrypto>,
                   "webcpp::hash: this backend has no HMAC for HKDF over pieces. The backends that "
                   "have hkdf_extract, hkdf_expand and hkdf over pieces: backends::hash2 (every "
-                  "hmac), backends::sodium (hmac_sha2_256, hmac_sha2_512), backends::bearssl "
+                  "hmac), backends::bitcoin_crypto and backends::sodium (hmac_sha2_256, "
+                  "hmac_sha2_512), backends::bearssl "
                   "(MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512), backends::openssl (every "
                   "hmac but hmac_ripemd_128) and backends::botan (every hmac but hmac_ripemd_128 "
                   "and hmac_sha2_512_224).");
@@ -611,6 +613,11 @@ template <>
 inline constexpr bool linked_v<backends::openssl> = true;
 #endif
 
+#ifdef WEBCPP_HASH_HAS_BITCOIN_CRYPTO
+template <>
+inline constexpr bool linked_v<backends::bitcoin_crypto> = true;
+#endif
+
 #if defined(WEBCPP_HASH_HAS_BOTAN) && !defined(WEBCPP_HASH_NO_EXCEPTIONS)
 /**
  `/third_party//botan` defines `WEBCPP_HASH_HAS_BOTAN`; a build without exceptions cannot have
@@ -634,9 +641,10 @@ struct no_default {};
 */
 template <class Backend>
 inline constexpr bool library_backend_v =
-    std::is_same_v<Backend, backends::xkcp> || std::is_same_v<Backend, backends::blake3> ||
-    std::is_same_v<Backend, backends::sodium> || std::is_same_v<Backend, backends::bearssl> ||
-    std::is_same_v<Backend, backends::openssl> || std::is_same_v<Backend, backends::botan>;
+    std::is_same_v<Backend, backends::bitcoin_crypto> || std::is_same_v<Backend, backends::xkcp> ||
+    std::is_same_v<Backend, backends::blake3> || std::is_same_v<Backend, backends::sodium> ||
+    std::is_same_v<Backend, backends::bearssl> || std::is_same_v<Backend, backends::openssl> ||
+    std::is_same_v<Backend, backends::botan>;
 
 /**
  Whether `Backend` is a library's backend that the program does not link, or, for
@@ -669,6 +677,10 @@ inline constexpr bool refused_elsewhere_v =
 */
 template <class Backend>
 struct needs_library {
+    static_assert(!(std::is_same_v<Backend, backends::bitcoin_crypto> &&
+                    missing_library_v<Backend>),
+                  "webcpp::hash: backends::bitcoin_crypto needs Bitcoin Core. "
+                  "Add /webcpp/hash//bitcoin_crypto to the program's Jamfile.");
     // clang-format off
     static_assert(!(std::is_same_v<Backend, backends::xkcp> && missing_library_v<Backend>),
                   "webcpp::hash: backends::xkcp needs XKCP. Add /third_party//xkcp to the program's Jamfile: exe app : app.cpp /webcpp/hash//hash /third_party//xkcp ;");
@@ -843,7 +855,8 @@ struct digest_engine<Backend, digests::sha1> : refused_digest_engine<digests::sh
                                                needs_library<Backend> {
     static_assert(refused_elsewhere_v<Backend>,
                   "webcpp::hash: digests::sha1 is not in this backend. Name one of: "
-                  "backends::hash2, backends::bearssl, backends::openssl, backends::botan.");
+                  "backends::hash2, backends::bearssl, backends::openssl, backends::botan, "
+                  "backends::bitcoin_crypto.");
 };
 
 /** `digests::sha2_224` on a backend without it (spec 3.3, design D34). */
@@ -862,7 +875,8 @@ struct digest_engine<Backend, digests::sha2_256> : refused_digest_engine<digests
     static_assert(
         refused_elsewhere_v<Backend>,
         "webcpp::hash: digests::sha2_256 is not in this backend. Name one of: backends::hash2, "
-        "backends::sodium, backends::bearssl, backends::openssl, backends::botan.");
+        "backends::sodium, backends::bearssl, backends::openssl, backends::botan, "
+        "backends::bitcoin_crypto.");
 };
 
 /** `digests::sha2_384` on a backend without it (spec 3.3, design D34). */
@@ -881,7 +895,8 @@ struct digest_engine<Backend, digests::sha2_512> : refused_digest_engine<digests
     static_assert(
         refused_elsewhere_v<Backend>,
         "webcpp::hash: digests::sha2_512 is not in this backend. Name one of: backends::hash2, "
-        "backends::sodium, backends::bearssl, backends::openssl, backends::botan.");
+        "backends::sodium, backends::bearssl, backends::openssl, backends::botan, "
+        "backends::bitcoin_crypto.");
 };
 
 /** `digests::sha2_512_224` on a backend without it (spec 3.3, design D34). */
@@ -918,7 +933,8 @@ struct digest_engine<Backend, digests::sha3_256> : refused_digest_engine<digests
     static_assert(
         refused_elsewhere_v<Backend>,
         "webcpp::hash: digests::sha3_256 is not in this backend. Name one of: backends::hash2, "
-        "backends::xkcp, backends::sodium, backends::openssl, backends::botan.");
+        "backends::xkcp, backends::sodium, backends::openssl, backends::botan, "
+        "backends::bitcoin_crypto.");
 };
 
 /** `digests::sha3_384` on a backend without it (spec 3.3, design D34). */
@@ -1119,7 +1135,7 @@ struct digest_engine<Backend, digests::ripemd_160> : refused_digest_engine<diges
                                                      needs_library<Backend> {
     static_assert(refused_elsewhere_v<Backend>,
                   "webcpp::hash: digests::ripemd_160 is not in this backend. Name one of: "
-                  "backends::hash2, backends::openssl, backends::botan.");
+                  "backends::hash2, backends::openssl, backends::botan, backends::bitcoin_crypto.");
 };
 
 /** `digests::md5_sha1` on a backend without it (spec 3.3, design D34). */
@@ -1301,7 +1317,7 @@ struct mac_engine<Backend, macs::hmac<digests::sha2_256>>
     static_assert(refused_elsewhere_v<Backend>,
                   "webcpp::hash: macs::hmac<digests::sha2_256> is not in this backend. Name one "
                   "of: backends::hash2, backends::sodium, backends::bearssl, backends::openssl, "
-                  "backends::botan.");
+                  "backends::botan, backends::bitcoin_crypto.");
 };
 
 /** `macs::hmac<digests::sha2_384>` on a backend without it (spec 3.3, design D34). */
@@ -1320,7 +1336,7 @@ struct mac_engine<Backend, macs::hmac<digests::sha2_512>>
     static_assert(refused_elsewhere_v<Backend>,
                   "webcpp::hash: macs::hmac<digests::sha2_512> is not in this backend. Name one "
                   "of: backends::hash2, backends::sodium, backends::bearssl, backends::openssl, "
-                  "backends::botan.");
+                  "backends::botan, backends::bitcoin_crypto.");
 };
 
 /** `macs::hmac<digests::sha2_512_224>` on a backend without it (spec 3.3, design D34). */
@@ -1536,7 +1552,8 @@ struct mac_engine<Backend, macs::siphash_2_4> : refused_mac_engine<macs::siphash
                                                 needs_library<Backend> {
     static_assert(refused_elsewhere_v<Backend>,
                   "webcpp::hash: macs::siphash_2_4 is not in this backend. Name one of: "
-                  "backends::hash2, backends::sodium, backends::openssl, backends::botan.");
+                  "backends::hash2, backends::sodium, backends::openssl, backends::botan, "
+                  "backends::bitcoin_crypto.");
 };
 
 /** `macs::siphash_2_4x` on a backend without it (spec 3.3, design D34). */

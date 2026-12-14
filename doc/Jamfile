@@ -15,7 +15,8 @@ webcpp.doc hash : hash.adoc ;
 # and its headers' directory, as a program that links it has them; and
 # webcpp::asio's, for async.hpp, and webcpp::codecs', for
 # base58_with_checksum.hpp.
-webcpp.reference hash : <library>/third_party//xkcp
+webcpp.reference hash : <define>WEBCPP_HASH_HAS_BITCOIN_CRYPTO=1
+   <library>/third_party//xkcp
   <library>/third_party//blake3 <library>/third_party//sodium
   <library>/third_party//bearssl <library>/webcpp/hash//openssl
   <library>/third_party//botan <library>/webcpp/asio//asio

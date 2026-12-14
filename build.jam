@@ -26,6 +26,18 @@ alias hash : : : : <include>include <library>/boost//headers <library>/webcpp/co
 alias base58_with_checksum : : : : <library>hash <library>/webcpp/codecs//codecs ;
 # end::base58_with_checksum[]
 
+# tag::bitcoin_crypto[]
+# The adapter keeps Core's exception mode and private headers out of the caller.
+.bitcoin-usage = <define>WEBCPP_HASH_HAS_BITCOIN_CRYPTO=1 ;
+lib hash_bitcoin_bridge : src/bitcoin_crypto.cpp src/muhash3072.cpp
+  : <link>static <exception-handling>on <rtti>on <cxxflags>"-include \"$(WEBCPP_ROOT)/tools/bitcoin/assertions.hpp\""
+    <library>hash <library>/webcpp/third_party//bitcoin_crypto
+    <cxxflags>"-isystem\"$(WEBCPP_ROOT)/third_party/libs/bitcoin/src\"" $(.bitcoin-usage)
+  : : <library>hash $(.bitcoin-usage) ;
+alias bitcoin_crypto : hash_bitcoin_bridge ;
+explicit bitcoin_crypto hash_bitcoin_bridge ;
+# end::bitcoin_crypto[]
+
 # tag::openssl[]
 # OpenSSL, the backend backends::openssl: the superproject's source-built
 # OpenSSL 3.5.10 (/webcpp/third_party//openssl, static), the same archives as

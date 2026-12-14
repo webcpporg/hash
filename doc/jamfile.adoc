@@ -292,3 +292,34 @@ digest, a hasher, a MAC, a key derivation, bcrypt) also return
 cannot be allocated: a program that handles the errors of hash checks that
 value too. A value that
 `error` does not define has the message "unknown webcpp.hash error".
+
+[#hash-bitcoin-crypto]
+=== Bitcoin Core as an optional backend
+
+On native macOS and Linux, initialize the superproject's pinned Bitcoin Core
+31.1 checkout and select the static provider explicitly.
+
+Add `/webcpp/hash//bitcoin_crypto` to the executable and include
+`<webcpp/hash/backends/bitcoin_crypto.hpp>`.
+
+[source,cpp]
+----
+include::{library-root}/test/bitcoin_crypto_test.cpp[tag=provider,indent=0]
+----
+
+SHA-1 and RIPEMD-160 serve existing formats. SHA-256, SHA-512 and SHA3-256
+also support incremental input through `hasher`. The bytes are the digest
+itself, without reversal or a second hash. The backend also supplies
+SipHash-2-4 and HMAC with SHA-256 and SHA-512, including the single and
+fragmented input forms of HKDF. Existing defaults stay the same.
+
+The adapter erases its own keyed buffers. Core 31.1 leaves temporary arrays
+inside its HMAC routines beyond that boundary. A caller that requires those
+arrays to be erased should leave this backend unselected. The caller owns
+the returned PRK. No general timing guarantee follows from the timing guard.
+
+`accumulators::muhash3072::make()` returns a result holding the empty multiset.
+Each insertion counts once, including repeated or empty items. Removing an
+absent item records a negative contribution. Add partitions with `+`, subtract
+with `-` and use `digest()` for a non-destructive 32-byte snapshot. Track
+membership separately when an application needs it.
