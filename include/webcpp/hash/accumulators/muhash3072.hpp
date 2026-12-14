@@ -60,15 +60,13 @@ public:
     /** Adds one occurrence.
      *
      * @param item One element, possibly empty.
-     * @return This accumulator.
      */
-    muhash3072& insert(std::span<std::uint8_t const> item) noexcept;
+    void insert(std::span<std::uint8_t const> item) noexcept;
     /** Subtracts one occurrence, even if absent.
      *
      * @param item One element, possibly empty.
-     * @return This accumulator.
      */
-    muhash3072& remove(std::span<std::uint8_t const> item) noexcept;
+    void remove(std::span<std::uint8_t const> item) noexcept;
 
     /** Adds a partition.
      *

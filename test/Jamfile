@@ -909,7 +909,7 @@ webcpp.headers-alone hash : ../include : hash/backends/bitcoin_crypto.hpp hash/a
 # these tests. Older superproject checkouts can still build the base library.
 import os ;
 import path ;
-if [ os.name ] in MACOSX LINUX && [ path.exists $(WEBCPP_ROOT)/tools/bitcoin/check.py ]
+if [ os.name ] in MACOSX LINUX && [ path.exists [ path.native $(WEBCPP_ROOT)/tools/bitcoin/check.py ] ]
 {
     .bitcoin = <library>/webcpp/hash//bitcoin_crypto ;
     hash-run bitcoin_crypto_failure : bitcoin_crypto_failure_test.cpp

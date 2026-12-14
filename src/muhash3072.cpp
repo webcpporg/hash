@@ -59,16 +59,15 @@ muhash3072& muhash3072::operator=(muhash3072 const& other) noexcept {
     return *this;
 }
 
-muhash3072& muhash3072::insert(std::span<std::uint8_t const> item) noexcept {
+void muhash3072::insert(std::span<std::uint8_t const> item) noexcept {
     engine(state_.data()).Insert(nonnull(item));
-    return *this;
 }
 
-muhash3072& muhash3072::remove(std::span<std::uint8_t const> item) noexcept {
+void muhash3072::remove(std::span<std::uint8_t const> item) noexcept {
     engine(state_.data()).Remove(nonnull(item));
-    return *this;
 }
 
+// lint-std: std::chrono::duration::operator+= returns the modified value by reference
 muhash3072& muhash3072::operator+=(muhash3072 const& other) noexcept {
     if (this == &other) {
         auto const snapshot = engine(state_.data());
@@ -79,6 +78,7 @@ muhash3072& muhash3072::operator+=(muhash3072 const& other) noexcept {
     return *this;
 }
 
+// lint-std: std::chrono::duration::operator-= returns the modified value by reference
 muhash3072& muhash3072::operator-=(muhash3072 const& other) noexcept {
     // Core mutates its numerator before it reads the divisor's numerator.
     if (this == &other) {

@@ -54,13 +54,16 @@ void accumulator_tests() {
     node const a{};
     node const b{1};
     node const c{2};
-    state.insert(a).insert(b).remove(c);
+    state.insert(a);
+    state.insert(b);
+    state.remove(c);
     BOOST_TEST(matches(state.digest(),
                        "63587d602a00105f62d2683610fffc82340de446664a02da2ad3cb00b112d310"));
     auto const snapshot = state.digest();
     auto left = *fresh;
     auto right = *fresh;
-    left.remove(c).insert(b);
+    left.remove(c);
+    left.insert(b);
     right.insert(a);
     auto const partitions = std::array{right, left};
     BOOST_TEST(std::reduce(partitions.begin(), partitions.end(), *fresh).digest() == snapshot);
