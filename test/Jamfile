@@ -748,8 +748,9 @@ hash-run capabilities_emscripten : capabilities_test.cpp
 # The same with Botan, which a build with exceptions alone has: Botan's cells
 # against backend_has_v and its refusal texts against the rows (the two
 # programs above check that backend_has_v has no cell of Botan's there).
+# With eight backends this matrix exceeds the section limit of an MSVC object.
 botan-run capabilities_botan : capabilities_test.cpp
-  : $(.hash-tables) <library>/webcpp/asio//asio
+  : $(.hash-tables) <library>/webcpp/asio//asio <toolset>msvc:<cxxflags>/bigobj
     <library>/third_party//xkcp <library>/third_party//blake3
     <library>/third_party//sodium <library>/third_party//bearssl
     <conditional>@openssl-off-emscripten ;

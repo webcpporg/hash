@@ -421,7 +421,9 @@ struct hkdf_engine<backends::bearssl, Hmac> {
         static_assert(always_false<Hmac>,
                       "webcpp::hash: hkdf_extract and hkdf_expand are not in backends::bearssl, "
                       "whose HKDF does both steps together: call hkdf, or name backends::hash2, "
+#ifdef WEBCPP_HASH_HAS_BITCOIN_CRYPTO
                       "backends::bitcoin_crypto, "
+#endif
                       "backends::sodium, backends::openssl or backends::botan.");
         return error::backend_failure;
     }
@@ -438,7 +440,9 @@ struct hkdf_engine<backends::bearssl, Hmac> {
         static_assert(always_false<Hmac>,
                       "webcpp::hash: hkdf_extract and hkdf_expand are not in backends::bearssl, "
                       "whose HKDF does both steps together: call hkdf, or name backends::hash2, "
+#ifdef WEBCPP_HASH_HAS_BITCOIN_CRYPTO
                       "backends::bitcoin_crypto, "
+#endif
                       "backends::sodium, backends::openssl or backends::botan.");
         return error::backend_failure;
     }
