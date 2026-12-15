@@ -265,6 +265,13 @@
 | -
 | not stated
 
+| `macs::hmac<digests::sha2_256>`
+| `bitcoin_crypto`
+| `/webcpp/hash//bitcoin_crypto`
+| native
+| -
+| not stated
+
 | `macs::hmac<digests::sha2_384>`
 | `hash2`
 | `/webcpp/hash//hash`
@@ -339,6 +346,13 @@
 | `webcrypto` (asynchronous family only)
 | `/webcpp/asio//asio`
 | emscripten
+| -
+| not stated
+
+| `macs::hmac<digests::sha2_512>`
+| `bitcoin_crypto`
+| `/webcpp/hash//bitcoin_crypto`
+| native
 | -
 | not stated
 
@@ -626,6 +640,7 @@
 What each backend states on constant time, as the capability table read it:
 
 * `bearssl`: BearSSL upstream 7bea48e (v0.6-39), unchanged at webcpp's pin f8a2f3d: bearssl_hmac.h states constant time for br_hmac_outCT alone; mac calls br_hmac_out.
+* `bitcoin_crypto`: Bitcoin Core 31.1, src/crypto. No general timing guarantee.
 * `botan`:
 ** Botan 3.14.1: doc/api_ref/hash.rst warns that Streebog's baseline implementation uses table lookups indexed by the data and is likely vulnerable to cache-based side channels; its constant-time code needs AVX-512 and GFNI, an instruction-set module that /third_party//botan's minimized build does not load.
 ** Botan 3.14.1: doc/api_ref/hash.rst warns that Whirlpool's baseline implementation uses table lookups indexed by the data and is likely vulnerable to cache-based side channels; its constant-time code needs AVX2 or AVX-512, instruction-set modules that /third_party//botan's minimized build does not load.
@@ -655,7 +670,7 @@ What each backend states on constant time, as the capability table read it:
 
 The default of `macs::hmac<digests::md5>`, `macs::hmac<digests::sha1>`, `macs::hmac<digests::sha2_224>` and `macs::hmac<digests::sha2_384>`: `hash2` on every target, whatever the program links; `bearssl`, `botan`, `openssl` only where the call names it, as its second template argument (<<hash-default-backend>>).
 
-The default of `macs::hmac<digests::sha2_256>` and `macs::hmac<digests::sha2_512>`: `hash2` on every target, whatever the program links; `bearssl`, `botan`, `openssl`, `sodium` only where the call names it, as its second template argument (<<hash-default-backend>>).
+The default of `macs::hmac<digests::sha2_256>` and `macs::hmac<digests::sha2_512>`: `hash2` on every target, whatever the program links; `bearssl`, `bitcoin_crypto`, `botan`, `openssl`, `sodium` only where the call names it, as its second template argument (<<hash-default-backend>>).
 
 The default of `macs::hmac<digests::sha2_512_224>`: `hash2` on every target, whatever the program links; `openssl` only where the call names it, as its second template argument (<<hash-default-backend>>).
 

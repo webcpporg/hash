@@ -71,6 +71,13 @@ states about its constant time. The backends:
 | `/webcpp/asio//asio`
 | emscripten
 | asynchronous family only (async.hpp)
+
+| bitcoin_crypto
+| Bitcoin Core 31.1 at 9be056a
+| MIT
+| `/webcpp/hash//bitcoin_crypto`
+| native
+| every function of its cells
 |===
 
 === Digests
@@ -181,6 +188,12 @@ states about its constant time. The backends:
 | not stated
 | emscripten
 
+| digests::sha1
+| bitcoin_crypto
+| -
+| not stated
+| native
+
 | digests::sha2_224
 | hash2
 | -
@@ -241,6 +254,12 @@ states about its constant time. The backends:
 | not stated
 | emscripten
 
+| digests::sha2_256
+| bitcoin_crypto
+| -
+| not stated
+| native
+
 | digests::sha2_384
 | hash2
 | -
@@ -306,6 +325,12 @@ states about its constant time. The backends:
 | -
 | not stated
 | emscripten
+
+| digests::sha2_512
+| bitcoin_crypto
+| -
+| not stated
+| native
 
 | digests::sha2_512_224
 | hash2
@@ -438,6 +463,12 @@ states about its constant time. The backends:
 | -
 | not stated
 | native, emscripten
+
+| digests::sha3_256
+| bitcoin_crypto
+| -
+| not stated
+| native
 
 | digests::sha3_384
 | hash2
@@ -811,6 +842,12 @@ states about its constant time. The backends:
 | not stated
 | native, emscripten
 
+| digests::ripemd_160
+| bitcoin_crypto
+| -
+| not stated
+| native
+
 | digests::sm3
 | openssl
 | -
@@ -889,6 +926,12 @@ states about its constant time. The backends:
 | -
 | not stated
 | native, emscripten
+
+| macs::siphash_2_4
+| bitcoin_crypto
+| -
+| not stated
+| native
 
 | macs::siphash_2_4x
 | sodium
@@ -1184,6 +1227,12 @@ states about its constant time. The backends:
 | not stated
 | emscripten
 
+| macs::hmac<digests::sha2_256>
+| bitcoin_crypto
+| -
+| not stated
+| native
+
 | macs::hmac<digests::sha2_384>
 | hash2
 | -
@@ -1249,6 +1298,12 @@ states about its constant time. The backends:
 | -
 | not stated
 | emscripten
+
+| macs::hmac<digests::sha2_512>
+| bitcoin_crypto
+| -
+| not stated
+| native
 
 | macs::hmac<digests::sha2_512_224>
 | hash2
@@ -1582,6 +1637,12 @@ states about its constant time. The backends:
 | not stated
 | emscripten
 
+| hkdf_extract
+| bitcoin_crypto
+| hmac_sha2_256, hmac_sha2_512
+| not stated
+| native
+
 | hkdf_expand
 | hash2
 | hmac_md5_128, hmac_sha1_160, hmac_sha2_224, hmac_sha2_256, hmac_sha2_384, hmac_sha2_512, hmac_sha2_512_224, hmac_sha2_512_256, hmac_sha3_224, hmac_sha3_256, hmac_sha3_384, hmac_sha3_512, hmac_ripemd_128, hmac_ripemd_160, hmac_blake2b_512, hmac_blake2s_256, other
@@ -1611,6 +1672,12 @@ states about its constant time. The backends:
 | hmac_sha1_160, hmac_sha2_256, hmac_sha2_384, hmac_sha2_512
 | not stated
 | emscripten
+
+| hkdf_expand
+| bitcoin_crypto
+| hmac_sha2_256, hmac_sha2_512
+| not stated
+| native
 
 | hkdf
 | hash2
@@ -1648,6 +1715,12 @@ states about its constant time. The backends:
 | not stated
 | emscripten
 
+| hkdf
+| bitcoin_crypto
+| hmac_sha2_256, hmac_sha2_512
+| not stated
+| native
+
 | hkdf_extract over pieces
 | hash2
 | hmac_md5_128, hmac_sha1_160, hmac_sha2_224, hmac_sha2_256, hmac_sha2_384, hmac_sha2_512, hmac_sha2_512_224, hmac_sha2_512_256, hmac_sha3_224, hmac_sha3_256, hmac_sha3_384, hmac_sha3_512, hmac_ripemd_128, hmac_ripemd_160, hmac_blake2b_512, hmac_blake2s_256, other
@@ -1684,6 +1757,12 @@ states about its constant time. The backends:
 | not stated
 | emscripten
 
+| hkdf_extract over pieces
+| bitcoin_crypto
+| hmac_sha2_256, hmac_sha2_512
+| not stated
+| native
+
 | hkdf_expand over pieces
 | hash2
 | hmac_md5_128, hmac_sha1_160, hmac_sha2_224, hmac_sha2_256, hmac_sha2_384, hmac_sha2_512, hmac_sha2_512_224, hmac_sha2_512_256, hmac_sha3_224, hmac_sha3_256, hmac_sha3_384, hmac_sha3_512, hmac_ripemd_128, hmac_ripemd_160, hmac_blake2b_512, hmac_blake2s_256, other
@@ -1720,6 +1799,12 @@ states about its constant time. The backends:
 | not stated
 | emscripten
 
+| hkdf_expand over pieces
+| bitcoin_crypto
+| hmac_sha2_256, hmac_sha2_512
+| not stated
+| native
+
 | hkdf over pieces
 | hash2
 | hmac_md5_128, hmac_sha1_160, hmac_sha2_224, hmac_sha2_256, hmac_sha2_384, hmac_sha2_512, hmac_sha2_512_224, hmac_sha2_512_256, hmac_sha3_224, hmac_sha3_256, hmac_sha3_384, hmac_sha3_512, hmac_ripemd_128, hmac_ripemd_160, hmac_blake2b_512, hmac_blake2s_256, other
@@ -1755,6 +1840,12 @@ states about its constant time. The backends:
 | hmac_sha1_160, hmac_sha2_256, hmac_sha2_384, hmac_sha2_512
 | not stated
 | emscripten
+
+| hkdf over pieces
+| bitcoin_crypto
+| hmac_sha2_256, hmac_sha2_512
+| not stated
+| native
 
 | pbkdf2
 | hash2
@@ -2242,3 +2333,4 @@ What each backend's upstream states, and where:
 ** Botan 3.14.1: doc/api_ref/passhash.rst warns that bcrypt is built on Blowfish, which uses key-dependent tables indexed by secret data, and is thus likely vulnerable to cache-based side channels; no constant-time implementation is available.
 ** Botan 3.14.1: doc/api_ref/pbkdf.rst warns that Bcrypt-PBKDF is built on Blowfish, which uses key-dependent tables indexed by secret data, and is thus likely vulnerable to cache-based side channels; no constant-time implementation is available.
 * webcrypto: not stated. The Web Cryptography API (W3C Recommendation, 2017) states no constant-time property of digest, sign or deriveBits; each JavaScript runtime's implementation decides, and webcpp reads none.
+* bitcoin_crypto: not stated. Bitcoin Core 31.1, src/crypto. No general timing guarantee.

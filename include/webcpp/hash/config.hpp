@@ -56,6 +56,11 @@
 */
 #define WEBCPP_HASH_HAS_BLAKE3 1
 #pragma pop_macro("WEBCPP_HASH_HAS_BLAKE3")
+#pragma push_macro("WEBCPP_HASH_HAS_BITCOIN_CRYPTO")
+#undef WEBCPP_HASH_HAS_BITCOIN_CRYPTO
+/** Defined by `/webcpp/hash//bitcoin_crypto` for the optional native provider. */
+#define WEBCPP_HASH_HAS_BITCOIN_CRYPTO 1
+#pragma pop_macro("WEBCPP_HASH_HAS_BITCOIN_CRYPTO")
 #pragma push_macro("WEBCPP_HASH_HAS_SODIUM")
 #undef WEBCPP_HASH_HAS_SODIUM
 /**
@@ -164,8 +169,8 @@
 // a program that uses both libraries (design D1 of crypto) sees both: clang-tidy's
 // bugprone-forward-declaration-namespace then takes a tag this translation unit does not use,
 // or one whose library is not linked here, for a declaration in the wrong namespace. Each library
-// names its own backends on purpose, so the tags crypto shares are exempt: sodium, bearssl,
-// openssl, and botan, which crypto's Botan increment declares.
+// names its own backends on purpose. Both libraries exempt the shared tags bearssl,
+// bitcoin_crypto, openssl and sodium. Crypto's Botan increment also declares botan.
 namespace webcpp::hash::backends {
 
 /**
@@ -173,6 +178,9 @@ namespace webcpp::hash::backends {
  engines (`digest_of`, `hasher`, `mac`) over its algorithms.
 */
 struct hash2;
+
+/** Bitcoin Core's opt-in native crypto provider. */
+struct bitcoin_crypto;  // NOLINT(bugprone-forward-declaration-namespace)
 /** libsodium, built from its sources by `/third_party//sodium`. */
 struct sodium;  // NOLINT(bugprone-forward-declaration-namespace)
 /** BearSSL, built from its sources by `/third_party//bearssl`. */

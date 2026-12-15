@@ -118,6 +118,13 @@
 | -
 | not stated
 
+| `digests::sha3_256`
+| `bitcoin_crypto`
+| `/webcpp/hash//bitcoin_crypto`
+| native
+| -
+| not stated
+
 | `digests::sha3_384`
 | `hash2`
 | `/webcpp/hash//hash`
@@ -269,6 +276,7 @@
 What each backend states on constant time, as the capability table read it:
 
 * `bearssl`: BearSSL upstream 7bea48e (v0.6-39), unchanged at webcpp's pin f8a2f3d: bearssl_kdf.h states no constant-time property for br_shake_*.
+* `bitcoin_crypto`: Bitcoin Core 31.1, src/crypto. No general timing guarantee.
 * `botan`:
 ** Botan 3.14.1: doc/api_ref/hash.rst states no constant-time property of SHAKE or of its XOF interface, and its source (src/lib/xof/shake_xof/) none.
 ** Botan 3.14.1: doc/api_ref/hash.rst states no constant-time property of this hash, and its source (src/lib/hash/) none.
@@ -279,6 +287,8 @@ What each backend states on constant time, as the capability table read it:
 
 The default of `digests::sha3_224` and `digests::sha3_384`: `hash2` on every target, whatever the program links; `botan`, `openssl`, `xkcp` only where the call names it, as its second template argument (<<hash-default-backend>>).
 
-The default of `digests::sha3_256` and `digests::sha3_512`: `hash2` on every target, whatever the program links; `botan`, `openssl`, `sodium`, `xkcp` only where the call names it, as its second template argument (<<hash-default-backend>>).
+The default of `digests::sha3_256`: `hash2` on every target, whatever the program links; `bitcoin_crypto`, `botan`, `openssl`, `sodium`, `xkcp` only where the call names it, as its second template argument (<<hash-default-backend>>).
+
+The default of `digests::sha3_512`: `hash2` on every target, whatever the program links; `botan`, `openssl`, `sodium`, `xkcp` only where the call names it, as its second template argument (<<hash-default-backend>>).
 
 The default of `digests::shake_128` and `digests::shake_256`: `hash2` on every target, whatever the program links; `bearssl`, `botan`, `openssl`, `sodium`, `xkcp` only where the call names it, as its second template argument (<<hash-default-backend>>).

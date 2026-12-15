@@ -50,6 +50,23 @@
 #define WEBCPP_HASH_BOTAN_COMMIT 01af88c
 #endif
 
+#ifdef WEBCPP_HASH_BITCOIN_CRYPTO_CANARY_COMMIT
+#define WEBCPP_HASH_BITCOIN_COMMIT WEBCPP_HASH_BITCOIN_CRYPTO_CANARY_COMMIT
+#else
+#define WEBCPP_HASH_BITCOIN_COMMIT 9be056a
+#endif
+#ifndef WEBCPP_HASH_BITCOIN_CRYPTO_CANARY_CONFIGURATION
+#ifdef WEBCPP_BITCOIN_KERNEL
+#define WEBCPP_HASH_BITCOIN_CRYPTO_CANARY_CONFIGURATION kernel_v1
+#else
+#define WEBCPP_HASH_BITCOIN_CRYPTO_CANARY_CONFIGURATION standalone_v1
+#endif
+#endif
+
+#define WEBCPP_HASH_DETAIL_BITCOIN_CANARY                                 \
+    WEBCPP_HASH_DETAIL_CANARY(bitcoin_crypto, WEBCPP_HASH_BITCOIN_COMMIT, \
+                              WEBCPP_HASH_BITCOIN_CRYPTO_CANARY_CONFIGURATION)
+
 #define WEBCPP_HASH_DETAIL_CANARY_I(name, commit, configuration) \
     webcpp_hash_##name##_##commit##_##configuration##__add_third_party_##name##_to_your_link
 #define WEBCPP_HASH_DETAIL_CANARY(name, commit, configuration) \

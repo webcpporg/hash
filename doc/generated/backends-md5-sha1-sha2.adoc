@@ -132,6 +132,13 @@
 | -
 | not stated
 
+| `digests::sha1`
+| `bitcoin_crypto`
+| `/webcpp/hash//bitcoin_crypto`
+| native
+| -
+| not stated
+
 | `digests::sha2_224`
 | `hash2`
 | `/webcpp/hash//hash`
@@ -202,6 +209,13 @@
 | -
 | not stated
 
+| `digests::sha2_256`
+| `bitcoin_crypto`
+| `/webcpp/hash//bitcoin_crypto`
+| native
+| -
+| not stated
+
 | `digests::sha2_384`
 | `hash2`
 | `/webcpp/hash//hash`
@@ -276,6 +290,13 @@
 | `webcrypto` (asynchronous family only)
 | `/webcpp/asio//asio`
 | emscripten
+| -
+| not stated
+
+| `digests::sha2_512`
+| `bitcoin_crypto`
+| `/webcpp/hash//bitcoin_crypto`
+| native
 | -
 | not stated
 
@@ -332,6 +353,7 @@
 What each backend states on constant time, as the capability table read it:
 
 * `bearssl`: BearSSL upstream 7bea48e (v0.6-39), unchanged at webcpp's pin f8a2f3d: bearssl_hash.h states constant time for its GHASH implementations alone, not for br_md5_*, br_sha1_*, br_sha224_* to br_sha512_* or br_md5sha1_*.
+* `bitcoin_crypto`: Bitcoin Core 31.1, src/crypto. No general timing guarantee.
 * `botan`: Botan 3.14.1: doc/api_ref/hash.rst states no constant-time property of this hash, and its source (src/lib/hash/) none.
 * `hash2`: Boost.Hash2 1.92: its headers (boost/hash2/) state no constant-time property.
 * `openssl`: OpenSSL 3.5.10: doc/man7/EVP_MD-*.pod, doc/man3/EVP_DigestInit.pod and providers/implementations/digests/ state no constant-time property.
@@ -340,9 +362,11 @@ What each backend states on constant time, as the capability table read it:
 
 `digests::md5_sha1` has no default backend: the call names one of its backends, as its second template argument (<<hash-default-backend>>).
 
-The default of `digests::md5`, `digests::sha1`, `digests::sha2_224` and `digests::sha2_384`: `hash2` on every target, whatever the program links; `bearssl`, `botan`, `openssl` only where the call names it, as its second template argument (<<hash-default-backend>>).
+The default of `digests::md5`, `digests::sha2_224` and `digests::sha2_384`: `hash2` on every target, whatever the program links; `bearssl`, `botan`, `openssl` only where the call names it, as its second template argument (<<hash-default-backend>>).
 
-The default of `digests::sha2_256` and `digests::sha2_512`: `hash2` on every target, whatever the program links; `bearssl`, `botan`, `openssl`, `sodium` only where the call names it, as its second template argument (<<hash-default-backend>>).
+The default of `digests::sha1`: `hash2` on every target, whatever the program links; `bearssl`, `bitcoin_crypto`, `botan`, `openssl` only where the call names it, as its second template argument (<<hash-default-backend>>).
+
+The default of `digests::sha2_256` and `digests::sha2_512`: `hash2` on every target, whatever the program links; `bearssl`, `bitcoin_crypto`, `botan`, `openssl`, `sodium` only where the call names it, as its second template argument (<<hash-default-backend>>).
 
 The default of `digests::sha2_512_224`: `hash2` on every target, whatever the program links; `openssl` only where the call names it, as its second template argument (<<hash-default-backend>>).
 

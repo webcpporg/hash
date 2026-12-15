@@ -76,6 +76,57 @@ template <class Hmac>
 inline constexpr bool backend_has_v<backends::hash2, kdfs::pbkdf2, Hmac> =
     detail::is_digest_hmac<Hmac>::value;
 
+/** Bitcoin Core supplies SHA-1. */
+template <>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, digests::sha1, void> = true;
+/** Bitcoin Core supplies SHA-256. */
+template <>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, digests::sha2_256, void> = true;
+/** Bitcoin Core supplies SHA-512. */
+template <>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, digests::sha2_512, void> = true;
+/** Bitcoin Core supplies SHA3-256. */
+template <>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, digests::sha3_256, void> = true;
+/** Bitcoin Core supplies RIPEMD-160. */
+template <>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, digests::ripemd_160, void> = true;
+/** Bitcoin Core supplies HMAC-SHA-256. */
+template <>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, macs::hmac<digests::sha2_256>, void> =
+    true;
+/** Bitcoin Core supplies HMAC-SHA-512. */
+template <>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, macs::hmac<digests::sha2_512>, void> =
+    true;
+/** Bitcoin Core supplies SipHash-2-4. */
+template <>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, macs::siphash_2_4, void> = true;
+/** Bitcoin Core supplies HKDF for SHA-256 and SHA-512.
+ * @tparam Hmac The requested HMAC type.
+ */
+template <class Hmac>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, kdfs::hkdf, Hmac> =
+    std::is_same_v<Hmac, hmac_sha2_256> || std::is_same_v<Hmac, hmac_sha2_512>;
+/** Bitcoin Core supplies HKDF over pieces for SHA-256 and SHA-512.
+ * @tparam Hmac The requested HMAC type.
+ */
+template <class Hmac>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, kdfs::hkdf_pieces, Hmac> =
+    backend_has_v<backends::bitcoin_crypto, kdfs::hkdf, Hmac>;
+/** Bitcoin Core supplies HKDF-Extract over pieces for SHA-256 and SHA-512.
+ * @tparam Hmac The requested HMAC type.
+ */
+template <class Hmac>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, kdfs::hkdf_extract_pieces, Hmac> =
+    backend_has_v<backends::bitcoin_crypto, kdfs::hkdf, Hmac>;
+/** Bitcoin Core supplies HKDF-Expand over pieces for SHA-256 and SHA-512.
+ * @tparam Hmac The requested HMAC type.
+ */
+template <class Hmac>
+inline constexpr bool backend_has_v<backends::bitcoin_crypto, kdfs::hkdf_expand_pieces, Hmac> =
+    backend_has_v<backends::bitcoin_crypto, kdfs::hkdf, Hmac>;
+
 /** backends::sodium has HKDF over HMAC-SHA-256 (`crypto_kdf_hkdf_sha256_*`). */
 template <>
 inline constexpr bool backend_has_v<backends::sodium, kdfs::hkdf, hmac_sha2_256> = true;

@@ -69,6 +69,8 @@ constexpr std::string_view name_of() {
         return "blake3";
     } else if constexpr (std::is_same_v<Backend, backends::botan>) {
         return "botan";
+    } else if constexpr (std::is_same_v<Backend, backends::bitcoin_crypto>) {
+        return "bitcoin_crypto";
     } else {
         return "?";
     }
@@ -90,6 +92,8 @@ constexpr std::string_view name_of_macro() {
         return "BLAKE3";
     } else if constexpr (std::is_same_v<Backend, backends::botan>) {
         return "BOTAN";
+    } else if constexpr (std::is_same_v<Backend, backends::bitcoin_crypto>) {
+        return "BITCOIN_CRYPTO";
     } else {
         return "?";
     }

@@ -635,6 +635,12 @@ int main() {
     check_hkdf_steps<>(context);
     check_hkdf_steps<hash::backends::hash2>(context);
     check_hkdf_steps<hash::backends::sodium>(context);
+#ifdef WEBCPP_HASH_HAS_BITCOIN_CRYPTO
+    check_digest<hash::backends::bitcoin_crypto>(context);
+    check_hmac<hash::backends::bitcoin_crypto>(context);
+    check_hkdf<hash::backends::bitcoin_crypto>(context);
+    check_hkdf_steps<hash::backends::bitcoin_crypto>(context);
+#endif
     check_temporary_lists(context);
     check_awaitable(context);
 #ifndef WEBCPP_HASH_NO_EXCEPTIONS
