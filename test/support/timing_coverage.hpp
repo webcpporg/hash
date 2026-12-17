@@ -196,7 +196,7 @@ inline bool table_blake2b_takes_key(std::string_view backend) {
             }
             auto const* const partial = cell->as_object().if_contains("partial");
             return partial == nullptr || !partial->is_string() ||
-                   std::string_view(partial->as_string()).find("a key") == std::string_view::npos;
+                   !std::string_view(partial->as_string()).contains("a key");
         }
     }
     return false;

@@ -45,9 +45,9 @@ namespace {
 
 #ifdef WEBCPP_TARGET_WASIP2
 constexpr std::string_view target = "wasip2";
-#elif defined(WEBCPP_TARGET_WASIP3)
+#elifdef WEBCPP_TARGET_WASIP3
 constexpr std::string_view target = "wasip3";
-#elif defined(WEBCPP_TARGET_EMSCRIPTEN)
+#elifdef WEBCPP_TARGET_EMSCRIPTEN
 constexpr std::string_view target = "emscripten";
 #else
 constexpr std::string_view target = "native";
@@ -56,7 +56,7 @@ constexpr std::string_view target = "native";
 // The compiler, as it names itself: MSVC defines no __VERSION__.
 #ifdef __VERSION__
 constexpr std::string_view compiler = __VERSION__;
-#elif defined(_MSC_FULL_VER)
+#elifdef _MSC_FULL_VER
 #define WEBCPP_HASH_BENCH_STRING(x) #x
 #define WEBCPP_HASH_BENCH_VERSION(x) WEBCPP_HASH_BENCH_STRING(x)
 constexpr std::string_view compiler = "MSVC " WEBCPP_HASH_BENCH_VERSION(_MSC_FULL_VER);

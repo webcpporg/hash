@@ -218,7 +218,7 @@ void other_thread_untouched() {
     webcpp::test::force_dit(false);
     std::promise<void> guard_entered;
     std::promise<bool> other_reading;
-    std::thread other([entered = guard_entered.get_future(), &other_reading]() mutable {
+    std::thread other([entered = guard_entered.get_future(), &other_reading] mutable {
         entered.wait();
         other_reading.set_value(secure::dit_is_set());
     });

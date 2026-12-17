@@ -80,7 +80,7 @@ void add_ways(std::vector<way>& ways, const char* name) {
 std::string backends_of(const std::vector<way>& ways) {
     std::string names;
     for (const way& w : ways) {
-        if (names.find(w.name) != std::string::npos) {
+        if (names.contains(w.name)) {
             continue;
         }
         if (!names.empty()) {

@@ -280,8 +280,7 @@ inline std::size_t parameter_list_of(std::string_view text) {
  * @return Whether `entered` is `named`.
  */
 inline bool names_function(std::string_view entered, named_function const& named) {
-    if (named.scope.empty() || entered.find("lambda") != std::string_view::npos ||
-        entered.find("anonymous class") != std::string_view::npos) {
+    if (named.scope.empty() || entered.contains("lambda") || entered.contains("anonymous class")) {
         return false;
     }
     std::string const normal = normalized_function_name(entered);
@@ -311,7 +310,7 @@ inline bool names_function(std::string_view entered, named_function const& named
         return false;
     }
     std::string_view const parameters = text.substr(open, text.rfind(')') - open);
-    return named.parameter.empty() || parameters.find(named.parameter) != std::string_view::npos;
+    return named.parameter.empty() || parameters.contains(named.parameter);
 }
 
 /**

@@ -299,9 +299,9 @@ void check_type_rows(json::object const& table) {
 constexpr std::string_view this_target() {
 #ifdef WEBCPP_TARGET_WASIP2
     return "wasip2";
-#elif defined(WEBCPP_TARGET_WASIP3)
+#elifdef WEBCPP_TARGET_WASIP3
     return "wasip3";
-#elif defined(WEBCPP_TARGET_EMSCRIPTEN)
+#elifdef WEBCPP_TARGET_EMSCRIPTEN
     return "emscripten";
 #else
     return "native";

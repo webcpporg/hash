@@ -93,9 +93,9 @@ void check_siphash() {
 
     // Scenario: Given the reference key 00..0f, check little-endian output and length wrap.
     std::array<byte, 16> key{};
-    std::iota(key.begin(), key.end(), byte{0});
+    std::ranges::iota(key, byte{0});
     std::array<byte, 257> input{};
-    std::iota(input.begin(), input.end(), byte{0});
+    std::ranges::iota(input, byte{0});
     std::array<byte, 8> actual{};
     std::array<byte, 8> reference{};
     for (std::size_t n = 0; n <= input.size(); ++n) {
@@ -123,9 +123,9 @@ void check_hkdf() {
     std::array<byte, 22> material{};
     material.fill(0x0b);
     std::array<byte, 13> salt{};
-    std::iota(salt.begin(), salt.end(), byte{0});
+    std::ranges::iota(salt, byte{0});
     std::array<byte, 10> info{};
-    std::iota(info.begin(), info.end(), byte{0xf0});
+    std::ranges::iota(info, byte{0xf0});
     std::array<bytes, 3> const parts{bytes(material).first(9), bytes{}, bytes(material).subspan(9)};
     std::array<bytes, 2> const context{bytes(info).first(4), bytes(info).subspan(4)};
     auto whole = hash::hkdf_extract<Hmac, backend>(salt, material);

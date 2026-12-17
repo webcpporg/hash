@@ -59,7 +59,7 @@ int main() {
 
     // Keyed BLAKE2b of 32 bytes, its size a parameter of the hash, not a cut.
     std::array<std::uint8_t, 32> blake2b_key{};
-    std::iota(blake2b_key.begin(), blake2b_key.end(), std::uint8_t{0});
+    std::ranges::iota(blake2b_key, std::uint8_t{0});
     std::array<std::uint8_t, 32> blake2b{};
     if (!hash::mac<macs::blake2b_mac, openssl>(blake2b, blake2b_key, example::bytes("abc"))) {
         return 1;
@@ -68,7 +68,7 @@ int main() {
 
     // SipHash-2-4 with a 16-byte tag.
     std::array<std::uint8_t, 16> siphash_key{};
-    std::iota(siphash_key.begin(), siphash_key.end(), std::uint8_t{0});
+    std::ranges::iota(siphash_key, std::uint8_t{0});
     std::array<std::uint8_t, 16> siphash{};
     if (!hash::mac<macs::siphash_2_4x, openssl>(siphash, siphash_key, {})) {
         return 1;

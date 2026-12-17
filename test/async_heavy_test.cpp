@@ -1067,7 +1067,7 @@ void check_awaitable(asio::io_context& context, asio::thread_pool& pool) {
     bool done = false;
     asio::co_spawn(
         context,
-        [&]() -> asio::awaitable<void> {
+        [&] -> asio::awaitable<void> {
             auto [code] = co_await hash::async_argon2id(pool.get_executor(), output, password, salt,
                                                         small, asio::as_tuple(asio::use_awaitable));
             BOOST_TEST(!code);

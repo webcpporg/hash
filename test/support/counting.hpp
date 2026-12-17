@@ -41,7 +41,7 @@
 
 #ifdef __APPLE__
 #include <malloc/malloc.h>
-#elif defined(__EMSCRIPTEN__)
+#elifdef __EMSCRIPTEN__
 #include <emscripten/heap.h>
 #endif
 
@@ -71,9 +71,9 @@ inline constexpr bool c_allocations_counted =
 inline constexpr char const* target_name =
 #ifdef WEBCPP_TARGET_WASIP2
     "wasip2";
-#elif defined(WEBCPP_TARGET_WASIP3)
+#elifdef WEBCPP_TARGET_WASIP3
     "wasip3";
-#elif defined(WEBCPP_TARGET_EMSCRIPTEN)
+#elifdef WEBCPP_TARGET_EMSCRIPTEN
         "emscripten";
 #else
         "native";
@@ -300,7 +300,7 @@ void free(void* p) WEBCPP_TEST_C_NOEXCEPT {
 }
 // NOLINTEND(readability-inconsistent-declaration-parameter-name,cert-dcl58-cpp)
 // NOLINTEND(misc-definitions-in-headers)
-#elif defined(__wasi__)
+#elifdef __wasi__
 // wasi-libc defines malloc and its __libc_malloc in one object, so a program cannot replace
 // malloc; the linker's --wrap redirects every reference to it from the other objects (this
 // program, libsodium, libc++) to these, and __real_ is wasi-libc's own. The program must link
@@ -342,7 +342,7 @@ int __wrap_posix_memalign(void** p, std::size_t alignment, std::size_t size) {
 
 // NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)
 }
-#elif defined(__APPLE__)
+#elifdef __APPLE__
 // libsystem_malloc's hook, called on every allocation and release of the process.
 using webcpp_test_malloc_logger = void(std::uint32_t, std::uintptr_t, std::uintptr_t,
                                        std::uintptr_t, std::uintptr_t, std::uint32_t);

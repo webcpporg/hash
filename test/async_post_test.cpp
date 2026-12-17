@@ -403,7 +403,7 @@ void check_hkdf_steps(asio::io_context& context) {
     bool done = false;
     asio::co_spawn(
         context,
-        [&]() -> asio::awaitable<void> {
+        [&] -> asio::awaitable<void> {
             auto const token = asio::as_tuple(asio::use_awaitable);
             auto [extracted_code] = co_await extract(awaited_prk, token);
             BOOST_TEST(!extracted_code);
@@ -509,7 +509,7 @@ void check_temporary_lists(asio::io_context& context) {
     bool done = false;
     asio::co_spawn(
         context,
-        [&]() -> asio::awaitable<void> {
+        [&] -> asio::awaitable<void> {
             auto derive = hash::async_hkdf<hash::hmac_sha2_256>(
                 executor, awaited, salt, {a, b}, {c, d}, asio::as_tuple(asio::use_awaitable));
             overwrite();
@@ -543,7 +543,7 @@ void check_awaitable(asio::io_context& context) {
     bool done = false;
     asio::co_spawn(
         context,
-        [&]() -> asio::awaitable<void> {
+        [&] -> asio::awaitable<void> {
             auto const executor = co_await asio::this_coro::executor;
             auto [digested] = co_await hash::async_digest<hash::digests::sha2_256>(
                 executor, digest, input, asio::as_tuple(asio::use_awaitable));

@@ -59,7 +59,7 @@
 #ifdef WEBCPP_HASH_BEARSSL_CANARY_CONFIGURATION
 /** The configuration the canary names: a test's, here. */
 #define WEBCPP_HASH_DETAIL_BEARSSL_CONFIGURATION WEBCPP_HASH_BEARSSL_CANARY_CONFIGURATION
-#elif defined(_WIN32)
+#elifdef _WIN32
 /** The configuration the canary names: on Windows, BearSSL built with every seeder off. */
 #define WEBCPP_HASH_DETAIL_BEARSSL_CONFIGURATION noseeder
 #else

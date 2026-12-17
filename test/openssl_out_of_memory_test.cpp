@@ -191,7 +191,7 @@ void check_digests() {
         return hash::digest_of<digests::shake_256, openssl>(digest, input);
     });
     std::array<std::uint8_t, 0> none{};
-    fail_each_allocation("hasher<sm3>::make", none, [&]() -> boost::system::result<void> {
+    fail_each_allocation("hasher<sm3>::make", none, [&] -> boost::system::result<void> {
         auto const made = hash::hasher<digests::sm3, openssl>::make();
         if (!made) {
             return made.error();
@@ -263,7 +263,7 @@ void check_hkdf_pieces() {
     std::array<piece, 2> const info_pieces{piece(info).first(3), piece(info).subspan(3)};
     std::array<std::uint8_t, 80> output{};
     std::array<std::uint8_t, 0> none{};
-    fail_each_allocation("hkdf_extract over pieces", none, [&]() -> boost::system::result<void> {
+    fail_each_allocation("hkdf_extract over pieces", none, [&] -> boost::system::result<void> {
         auto const extracted = hash::hkdf_extract<hash::hmac_sha2_256, openssl>(salt, ikm_pieces);
         if (!extracted) {
             return extracted.error();

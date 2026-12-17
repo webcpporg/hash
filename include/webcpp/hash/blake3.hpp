@@ -38,7 +38,7 @@
 #ifdef WEBCPP_HASH_BLAKE3_CANARY_CONFIGURATION
 /** The configuration the canary names: a test's, here. */
 #define WEBCPP_HASH_DETAIL_BLAKE3_CONFIGURATION WEBCPP_HASH_BLAKE3_CANARY_CONFIGURATION
-#elif defined(WEBCPP_HASH_WEBASSEMBLY)
+#elifdef WEBCPP_HASH_WEBASSEMBLY
 /** The configuration the canary names: on WebAssembly, the portable code alone. */
 #define WEBCPP_HASH_DETAIL_BLAKE3_CONFIGURATION portable
 #elif defined(__x86_64__) || defined(_M_X64)

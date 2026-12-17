@@ -154,7 +154,7 @@ void complete_by_awaitable(asio::io_context& context, Start start) {
     bool done = false;
     asio::co_spawn(
         context,
-        [&]() -> asio::awaitable<void> {
+        [&] -> asio::awaitable<void> {
 #ifdef WEBCPP_HASH_NO_EXCEPTIONS
             auto [code] = co_await start(asio::as_tuple(asio::use_awaitable));
             BOOST_TEST(!code);
@@ -1209,7 +1209,7 @@ void check_pieces_read_in_call(asio::io_context& context) {
     bool done = false;
     asio::co_spawn(
         context,
-        [&]() -> asio::awaitable<void> {
+        [&] -> asio::awaitable<void> {
             auto derive = hash::async_hkdf<hash::hmac_sha2_256, webcrypto>(
                 executor, awaited, salt, {a, b}, {c, d}, asio::as_tuple(asio::use_awaitable));
             overwrite();
