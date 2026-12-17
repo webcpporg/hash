@@ -12,7 +12,7 @@
 :example-caption!:
 :attribute-missing: warn
 
-hash is one entry point for hashing and key derivation in a {cpp}20 program,
+hash is one entry point for hashing and key derivation in a {cpp}23 program,
 on every target webcpp has, one of the libraries of
 https://github.com/webcpporg/webcpp[webcpp]. The algorithms are Boost.Hash2's
 and those of C libraries, each a backend that the program names in its own

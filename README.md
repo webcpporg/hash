@@ -1,6 +1,6 @@
 # hash
 
-hash is one entry point for hashing and key derivation in a C++20 program, on every target
+hash is one entry point for hashing and key derivation in a C++23 program, on every target
 [webcpp](https://github.com/webcpporg/webcpp) has: native (Linux, macOS, Windows with MSVC), wasip2,
 wasip3 and Emscripten. Boost.Hash2's algorithms and `hmac` are re-exported by alias; Keccak-256,
 BLAKE3, Argon2id, scrypt, bcrypt and the key derivations of NIST SP 800-108, SP 800-56C and ANSI
