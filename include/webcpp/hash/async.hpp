@@ -328,7 +328,7 @@ template <class Hmac, class Backend, class InputKeyMaterial>
     // first statement; this helper only checks sizes, then copies and wipes the key, work whose
     // time does not depend on the bytes. A guard here would be the first one the call enters, where
     // the asynchronous family's rule (timing_async_test) is that it is the synchronous function's.
-    // Hash2 1.92 declares no std::tuple_size for digest<N>; its size() is constexpr.
+    // Hash2 1.93 declares no std::tuple_size for digest<N>; its size() is constexpr.
     constexpr std::size_t digest_length = typename Hmac::result_type().size();
     if (pseudorandom_key.size() != digest_length) {
         return error::invalid_output_size;

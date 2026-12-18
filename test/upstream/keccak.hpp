@@ -8,7 +8,7 @@
 // keccak_512, public, after sha3.hpp's shake_256, in Hash2's own style, which is why the
 // formatter is off here. Each is the Keccak team's submission to the SHA-3 competition, Hash2's
 // detail::keccak_base with the padding byte 0x01, seeded as sha3_224 to sha3_512 are. The test
-// upstream_keccak_test.cpp compiles it against Boost.Hash2 1.92 and checks the published digests;
+// upstream_keccak_test.cpp compiles it against Boost.Hash2 1.93 and checks the published digests;
 // doc/upstream.adoc shows the region between the tags as the proposal's text.
 
 #ifndef WEBCPP_HASH_TEST_UPSTREAM_KECCAK_HPP

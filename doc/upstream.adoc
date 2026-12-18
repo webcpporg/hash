@@ -64,7 +64,7 @@ hash. Not interchangeable with sha3_224 to sha3_512, whose digests differ."
 [#hash-upstream-evidence]
 === The evidence
 
-webcpp builds this text against Boost.Hash2 1.92 in its test
+webcpp builds this text against Boost.Hash2 1.93 in its test
 `upstream_keccak`, on every target webcpp has: the digests above pass, and
 `webcpp::hash::keccak_256` gives the results of the proposed `keccak_256` for every
 length up to three blocks and for random sequences of `update` and `result`,

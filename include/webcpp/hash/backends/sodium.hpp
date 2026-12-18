@@ -283,7 +283,7 @@ struct sodium_hkdf_engine {
         std::span<std::uint8_t const> salt_bytes,
         std::span<std::uint8_t const> input_key_material) noexcept {
         // The PRK is built in the result returned and libsodium writes into it: a single return
-        // path of the one named object, so that C++20 permits NRVO (guaranteed by no compiler:
+        // path of the one named object, so that C++23 permits NRVO (guaranteed by no compiler:
         // without it a copy or move would leave a PRK behind). The failure path reassigns the
         // object after wiping it, and the PRK leaves this function only as the result.
         boost::system::result<digest_type> pseudorandom_key{boost::system::in_place_value};
@@ -450,7 +450,7 @@ struct sodium_hkdf_pieces_engine {
     [[nodiscard]] static boost::system::result<digest_type> extract(
         std::span<std::uint8_t const> salt_bytes, byte_pieces input_key_material) noexcept {
         // The PRK is built in the result returned and libsodium writes into it: a single return
-        // path of the one named object, so that C++20 permits NRVO (guaranteed by no compiler:
+        // path of the one named object, so that C++23 permits NRVO (guaranteed by no compiler:
         // without it a copy or move would leave a PRK behind). The failure path reassigns the
         // object after wiping it, and the PRK leaves this function only as the result.
         boost::system::result<digest_type> pseudorandom_key{boost::system::in_place_value};

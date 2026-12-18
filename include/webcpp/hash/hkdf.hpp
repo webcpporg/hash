@@ -115,7 +115,7 @@ template <class Hmac, class Backend>
                                                       std::size_t salt_size,
                                                       std::size_t input_key_material_size,
                                                       std::size_t application_info_size) noexcept {
-    // Hash2 1.92 declares no std::tuple_size for digest<N>; its size() is constexpr.
+    // Hash2 1.93 declares no std::tuple_size for digest<N>; its size() is constexpr.
     constexpr std::size_t digest_length = typename Hmac::result_type().size();
     if (output_size == 0 || output_size > 255 * digest_length) {
         return error::invalid_output_size;
@@ -166,7 +166,7 @@ template <class Backend>
 template <class Hmac, class Backend>
 [[nodiscard]] boost::system::result<void> hkdf_pieces_guards(std::size_t output_size,
                                                              std::size_t salt_size) noexcept {
-    // Hash2 1.92 declares no std::tuple_size for digest<N>; its size() is constexpr.
+    // Hash2 1.93 declares no std::tuple_size for digest<N>; its size() is constexpr.
     constexpr std::size_t digest_length = typename Hmac::result_type().size();
     if (output_size == 0 || output_size > 255 * digest_length) {
         return error::invalid_output_size;
@@ -226,7 +226,7 @@ template <class Hmac, class Backend = default_kdf_backend<Hmac, kdfs::hkdf_expan
     if constexpr (!detail::takes_hmac<Hmac>()) {
         return error::backend_failure;  // unreachable: takes_hmac has stopped the build
     } else {
-        // Hash2 1.92 declares no std::tuple_size for digest<N>; its size() is constexpr.
+        // Hash2 1.93 declares no std::tuple_size for digest<N>; its size() is constexpr.
         constexpr std::size_t digest_length = typename Hmac::result_type().size();
         if (output_key_material.empty() || output_key_material.size() > 255 * digest_length) {
             return error::invalid_output_size;
@@ -351,7 +351,7 @@ template <class Hmac, class Backend = default_kdf_backend<Hmac, kdfs::hkdf_expan
         if (!guard_result) {
             return guard_result;
         }
-        // Hash2 1.92 declares no std::tuple_size for digest<N>; its size() is constexpr.
+        // Hash2 1.93 declares no std::tuple_size for digest<N>; its size() is constexpr.
         constexpr std::size_t digest_length = typename Hmac::result_type().size();
         if (pseudorandom_key.size() != digest_length) {
             return error::invalid_key_size;

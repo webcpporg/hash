@@ -301,7 +301,7 @@ What each backend states on constant time, as the capability table read it:
 * `botan`:
 ** Botan 3.14.1: doc/api_ref/kdf.rst states no constant-time property of its KDFs, and their source (src/lib/kdf/) none.
 ** Botan 3.14.1: doc/api_ref/message_auth_codes.rst states no constant-time property of HMAC, and its source (src/lib/mac/hmac/) none; HKDF over pieces calls its HMAC.
-* `hash2`: Boost.Hash2 1.92: its headers (boost/hash2/) state no constant-time property.
+* `hash2`: Boost.Hash2 1.93: its headers (boost/hash2/) state no constant-time property.
 * `openssl`:
 ** OpenSSL 3.5.10: doc/man3/EVP_MAC.pod and doc/man7/EVP_MAC-HMAC.pod state no constant-time property; HKDF over pieces calls EVP_MAC "HMAC".
 ** OpenSSL 3.5.10: doc/man7/EVP_KDF-HKDF.pod and EVP_KDF-PBKDF2.pod state no constant-time property.

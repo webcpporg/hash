@@ -17,7 +17,7 @@ states about its constant time. The backends:
 | Backend | Library | Licence | Jamfile | Targets | Called by
 
 | hash2
-| Boost.Hash2 1.92, and webcpp's own HKDF and PBKDF2 over its hmac<H>
+| Boost.Hash2 1.93, and webcpp's own HKDF and PBKDF2 over its hmac<H>
 | BSL-1.0
 | `/webcpp/hash//hash`
 | native, wasip2, wasip3, emscripten
@@ -2295,7 +2295,7 @@ The backend a call that names none uses, on every target, whatever the program l
 
 What each backend's upstream states, and where:
 
-* hash2: not stated. Boost.Hash2 1.92: its headers (boost/hash2/) state no constant-time property.
+* hash2: not stated. Boost.Hash2 1.93: its headers (boost/hash2/) state no constant-time property.
 * xkcp: not stated.
 ** XKCP at d20c8fc: README.markdown, lib/low/KeccakP-1600 and lib/high/Keccak (KeccakSponge, FIPS202/KeccakHash) state no constant-time property.
 ** XKCP at d20c8fc: README.markdown, lib/low/KeccakP-1600 and lib/high (KangarooTwelve, TurboSHAKE, Keccak/KeccakSponge) state no constant-time property.

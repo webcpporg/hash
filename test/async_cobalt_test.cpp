@@ -16,9 +16,8 @@
 // io_context's.
 // Under MSVC each promise's frame is aligned to __STDCPP_DEFAULT_NEW_ALIGNMENT__: Boost 1.92.0's
 // Cobalt placed it 8 bytes off a 16-byte boundary, and MSVC's optimized code stores into the frame
-// with movaps, so this test died with 0xC0000005 on MSVC x64 release (the CI's Boost carries the
-// upstream fix, tools/ci/actions/boost/patches/cobalt-coroutine-align-msvc.patch); without that fix
-// the check fails in a debug build too, where nothing faults.
+// with movaps, so this test died with 0xC0000005 on MSVC x64 release (Boost 1.93 includes the
+// upstream fix). Keep the alignment check in debug builds, where nothing faults.
 
 #include <webcpp/hash/async.hpp>
 #include <webcpp/hash/backends/hash2.hpp>

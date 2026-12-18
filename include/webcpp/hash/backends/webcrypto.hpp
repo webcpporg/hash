@@ -1182,7 +1182,7 @@ struct webcrypto_hmac_hkdf_initiation {
 */
 template <class Hmac>
 webcrypto_hmac_hkdf_request webcrypto_hmac_hkdf_of(webcrypto_hkdf_steps hkdf_steps) {
-    // Hash2 1.92 declares no std::tuple_size for digest<N>; its size() is constexpr.
+    // Hash2 1.93 declares no std::tuple_size for digest<N>; its size() is constexpr.
     constexpr std::size_t digest_length = typename Hmac::result_type().size();
     webcrypto_hmac_hkdf_request operation_request;
     operation_request.hash = webcrypto_hash_name<typename digest_tag_of<Hmac>::type>;
@@ -1223,7 +1223,7 @@ private:
     template <class Hmac>
     [[nodiscard]] static boost::system::result<void> extract_size_guard(
         std::size_t key_size) noexcept {
-        // Hash2 1.92 declares no std::tuple_size for digest<N>; its size() is constexpr.
+        // Hash2 1.93 declares no std::tuple_size for digest<N>; its size() is constexpr.
         constexpr std::size_t digest_length = typename Hmac::result_type().size();
         if (key_size != digest_length) {
             return error::invalid_output_size;
@@ -1236,7 +1236,7 @@ private:
     template <class Hmac>
     [[nodiscard]] static boost::system::result<void> expand_guards(
         std::size_t output_size, std::size_t pseudorandom_key_size) noexcept {
-        // Hash2 1.92 declares no std::tuple_size for digest<N>; its size() is constexpr.
+        // Hash2 1.93 declares no std::tuple_size for digest<N>; its size() is constexpr.
         constexpr std::size_t digest_length = typename Hmac::result_type().size();
         auto guard_result = hkdf_pieces_guards<Hmac, backends::webcrypto>(output_size, 0);
         if (guard_result && pseudorandom_key_size != digest_length) {
