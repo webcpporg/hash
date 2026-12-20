@@ -323,3 +323,6 @@ Each insertion counts once, including repeated or empty items. Removing an
 absent item records a negative contribution. Add partitions with `+`, subtract
 with `-` and use `digest()` for a non-destructive 32-byte snapshot. Track
 membership separately when an application needs it.
+
+For the original design and scope, see the
+link:https://github.com/webcpporg/proposals/blob/main/libraries/hash/openspec/changes/archive/2026-12-15-bitcoin-crypto/proposal.md[archived Hash proposal].
