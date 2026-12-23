@@ -16,6 +16,12 @@ of every version are on webcpp's index page.
 === Unreleased
 
 // tag::unreleased[]
+// end::unreleased[]
+
+[#hash-changelog-0-1-0]
+=== webcpp 0.1.0
+
+// tag::0.1.0[]
 * *Breaking change:* Changed the public names: hkdf's input_key_material, pseudorandom_key, application_info, output_key_material and salt, hkdf_max_application_info_size, scrypt_parameters' cost, block_size and parallelism (from n, r, p) and argon2_parameters::memory_kibibytes.
 * *Breaking change:* Changed HKDF's overloads: `+hkdf(out, {}, {}, {})+`, `+async_hkdf(ex, out, salt, {}, {}, token)+` and `+{vec}+` inputs are ambiguous; pass the vector itself, an empty span or `+byte_pieces{...}+`.
 * Added the library: Boost.Hash2's algorithms and HMAC under webcpp::hash's names, keccak_256 (Ethereum's), blake3 (keyed, key derivation, extendable output), `hash::formats::base58_with_checksum` (Base58Check over codecs), every result `+[[nodiscard]]+`.
@@ -26,4 +32,4 @@ of every version are on webcpp's index page.
 * Added async.hpp, async_digest, async_hmac, async_hkdf_extract, async_hkdf_expand, async_hkdf, async_pbkdf2, async_argon2id, async_argon2 and async_scrypt over webcpp::asio, and backends::webcrypto, the browser's WebCrypto, for them on Emscripten.
 * Added each function's default backend, the first of hash2, xkcp, blake3 and sodium that has it; the guide, doc/capabilities.json, measurements, allocation tests and a keccak_224-512 proposal to Boost.Hash2.
 * Added the families digest_of, hasher, mac and argon2 over digests, macs and kdfs tags on hash2, xkcp (Keccak, SHA-3, SHAKE, SP 800-185, KangarooTwelve, TurboSHAKE), blake3 and sodium, and error::invalid_state.
-// end::unreleased[]
+// end::0.1.0[]
