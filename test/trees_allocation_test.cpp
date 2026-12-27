@@ -83,17 +83,30 @@ void cache_storage() {
     trees::basic_hash_cache<digest, 1> cache;
     auto const first = cache.insert_or_assign(1, address, digest{1});
     auto const full = cache.insert_or_assign(2, address, digest{2});
-    auto const hit = cache.find(1, address) != nullptr;
+    auto const* saved = cache.find(1, address);
+    auto const hit = saved && *saved == digest{1} && !cache.find(2, address);
     cache.invalidate(1, address);
     auto const stale = cache.find(1, address) != nullptr;
     cache.erase(1, address);
-    trees::basic_hash_tree<digest, std::array<trees::node_slot<digest>, 6>> short_store(4);
+    // GEN-020. Guard both ends of the caller's undersized six-slot span.
+    using slot = trees::node_slot<digest>;
+    std::array<slot, 8> storage{};
+    storage.front().value = digest{42};
+    storage.back().value = digest{43};
+    trees::basic_hash_tree<digest, std::span<slot>> short_store(4,
+                                                                std::span(storage).subspan(1, 6));
     auto const too_small = short_store.replace(address, digest{1});
     auto const after = allocations();
     BOOST_TEST_EQ(before, after);
     BOOST_TEST(first && hit && !stale && cache.empty());
     BOOST_TEST(full.error() == error::invalid_output_size);
     BOOST_TEST(too_small.error() == error::invalid_output_size);
+    BOOST_TEST(short_store.empty());
+    BOOST_TEST(storage.front().value == digest{42} && !storage.front().dirty);
+    BOOST_TEST(storage.back().value == digest{43} && !storage.back().dirty);
+    for (auto const& cell : short_store.nodes()) {
+        BOOST_TEST(!cell.dirty);
+    }
 }
 
 void forest_storage() {

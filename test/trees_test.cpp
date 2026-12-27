@@ -8,11 +8,15 @@
 #include <array>
 #include <bit>
 #include <boost/core/lightweight_test.hpp>
+#include <concepts>
+#include <cstddef>
 #include <cstdint>
 #include <iterator>
 #include <limits>
 #include <ranges>
+#include <span>
 #include <sstream>
+#include <utility>
 #include <vector>
 #include <webcpp/hash/trees.hpp>
 #include <webcpp/hash/trees/hash_tree.hpp>
@@ -81,21 +85,34 @@ static void stream() {
     };
 
     BOOST_TEST(*t::compute_root(std::array<record, 2>{{{1}, {2}}}, p, f, &record::field) == 33);
-    std::vector<bool> const bits{true, false};
-    BOOST_TEST(*t::compute_root(bits, p, f, [](auto b) { return b ? 1U : 0U; }) == 31);
+    // GEN-009. A const vector<bool> would yield a bool instead of a proxy.
+    std::vector<bool> bits{true, false};
+    using proxy = std::vector<bool>::reference;
+    static_assert(std::same_as<std::ranges::range_reference_t<decltype(bits)>, proxy>);
+    BOOST_TEST(t::compute_root(bits, p, f, [](proxy b) { return b ? 1U : 0U; }) == 31U);
     t::basic_frontier<box, 3> other;
     boxes q;
     BOOST_TEST(t::compute_root(values, q, other)->value == 10);
     t::basic_frontier<number, 2> small;
     BOOST_TEST(t::compute_root(values, p, small).error() == error::invalid_output_size);
     BOOST_TEST_EQ(small.size(), 3U);
-    auto before = small.root(p);
+    BOOST_TEST(t::validate_frontier(small));
+    // GEN-026. Fail the second carry after the first parent has succeeded.
+    f.clear();
+    if (!BOOST_TEST(t::append_range(f, std::span(values).first(3), p))) {
+        return;
+    }
+    auto const before = f.root(p);
+    if (!BOOST_TEST(before.has_value())) {
+        return;
+    }
     p.fail_at = p.calls + 2;
-    BOOST_TEST(f.append(3U, p));
     BOOST_TEST(f.append(4U, p).error() == error::backend_failure);
     BOOST_TEST_EQ(f.size(), 3U);
-    BOOST_TEST(*small.root(p) == *before);
-    BOOST_TEST(t::validate_frontier(small));
+    BOOST_TEST(t::validate_frontier(f));
+    BOOST_TEST(f.root(p) == *before);
+    BOOST_TEST(f.append(4U, p));
+    BOOST_TEST(f.root(p) == *r);
     f.clear();
     BOOST_TEST(f.empty());
     BOOST_TEST(t::append_range(f, std::span(values).first(2), p));
@@ -125,23 +142,49 @@ static void geometry() {
     using it = decltype(nodes.begin());
     static_assert(std::forward_iterator<it> && !std::bidirectional_iterator<it>);
     static_assert(std::same_as<std::iter_value_t<it>, t::position>);
+    static_assert(std::same_as<std::iter_reference_t<it>, t::position>);
     static_assert(std::same_as<std::iter_difference_t<it>, std::ptrdiff_t>);
+    static_assert(
+        std::same_as<std::iterator_traits<it>::iterator_category, std::forward_iterator_tag>);
     auto a = nodes.begin();
     auto b = a;
     auto const old = a++;
     BOOST_TEST(old == b && a != b);
+    BOOST_TEST((*b == t::position{0, 0} && *a == t::position{0, 1}));
     BOOST_TEST(++b == a);
-    BOOST_TEST(std::ranges::distance(shape.subtree({1, 0})) == 3);
-    BOOST_TEST(std::ranges::distance(shape.children({1, 1})) == 2);
+    // GEN-011. Once the stream advances, consume only the active copy.
+    std::istringstream input("1 2 3");
+    using reader = std::istream_iterator<number>;
+    static_assert(std::input_iterator<reader> && !std::forward_iterator<reader>);
+    reader first(input);
+    auto active = first;
+    BOOST_TEST(first == active);
+    if (!BOOST_TEST(active != reader{})) {
+        return;
+    }
+    BOOST_TEST_EQ(*active++, 1U);
+    arithmetic policy;
+    t::basic_frontier<number, 2> work;
+    BOOST_TEST(t::compute_root(active, reader{}, policy, work) == 65U);
+    // GEN-013. Include both right and left steps on the path to the root.
+    using pos = t::position;
+    BOOST_TEST(
+        std::ranges::equal(shape.subtree({1, 0}), std::array{pos{1, 0}, pos{0, 0}, pos{0, 1}}));
+    BOOST_TEST(std::ranges::equal(shape.children({1, 1}), std::array{pos{0, 2}, pos{0, 3}}));
     BOOST_TEST(std::ranges::distance(shape.levels()) == 3);
     BOOST_TEST(std::ranges::size(shape.leaves()) == 4);
     BOOST_TEST(std::ranges::equal(shape.leaves(), shape.level(0)));
     BOOST_TEST(std::ranges::empty(shape.level(3)));
     BOOST_TEST((shape.leaves()[3] == t::position{0, 3}));
     BOOST_TEST(std::ranges::distance(shape.internal_nodes()) == 3);
-    BOOST_TEST(std::ranges::distance(shape.ancestors({0, 0})) == 2);
-    BOOST_TEST(std::ranges::distance(shape.siblings({0, 0})) == 2);
-    BOOST_TEST(std::ranges::distance(shape.path_steps({0, 0})) == 2);
+    BOOST_TEST(std::ranges::equal(shape.ancestors({0, 2}), std::array{pos{1, 1}, pos{2, 0}}));
+    BOOST_TEST(std::ranges::equal(shape.siblings({0, 2}), std::array{pos{0, 3}, pos{1, 0}}));
+    auto const steps = shape.path_steps({0, 2});
+    if (BOOST_TEST(std::ranges::size(steps) == 2)) {
+        BOOST_TEST((steps[0].ancestor == pos{1, 1} && steps[0].sibling == pos{0, 3}));
+        BOOST_TEST((steps[1].ancestor == pos{2, 0} && steps[1].sibling == pos{1, 0}));
+    }
+    BOOST_TEST(std::ranges::empty(shape.path_steps(shape.root())));
 }
 
 static void changes() {
@@ -190,15 +233,39 @@ static void changes() {
     BOOST_TEST(std::ranges::equal(even, std::array{2, 4}));
     a.clear();
     BOOST_TEST(a.empty());
+    // GEN-017. Leaf three has a physical slot but no logical node.
+    using slots = std::vector<t::node_slot<number>>;
+    t::basic_hash_tree<number, slots> partial(4, slots(7), t::layout::breadth_first, 3);
+    for (number i = 0; i < 3; ++i) {
+        BOOST_TEST(t::update_leaf(partial, i, i, p));
+    }
+    BOOST_TEST(t::recompute_dirty(partial, p) == 33U);
+    BOOST_TEST(partial.view().shape().contains({0, 3}));
+    BOOST_TEST(!partial.view().contains({0, 3}));
+    BOOST_TEST(!partial.view().at({0, 3}));
+    BOOST_TEST(partial.view().at({0, 0}) == 0U);
     t::basic_hash_cache<number, 2> cache;
     BOOST_TEST(cache.insert_or_assign(1, {0, 0}, 0));
-    BOOST_TEST(cache.find(1, {0, 0}) && !cache.find(2, {0, 0}));
+    auto const* zero = cache.find(1, {0, 0});
+    BOOST_TEST(zero && *zero == 0);
+    BOOST_TEST(!cache.find(1, {0, 1}) && !cache.find(2, {0, 0}));
     BOOST_TEST(cache.insert_or_assign(1, {0, 0}, 42));
     BOOST_TEST(*cache.find(1, {0, 0}) == 42);
     cache.invalidate(1, {.height = 0, .offset = 0});
     BOOST_TEST(!cache.find(1, {0, 0}));
     cache.erase(1, {.height = 0, .offset = 0});
     BOOST_TEST(cache.empty());
+    // GEN-021. A copy owns its slots independently of a moved and rebuilt tree.
+    auto const snapshot = partial;
+    auto moved = std::move(partial);
+    BOOST_TEST(moved.root() == 33U);
+    moved.clear();
+    BOOST_TEST(moved.empty() && !moved.root() && moved.capacity() == 7);
+    for (number i = 0; i < 3; ++i) {
+        BOOST_TEST(t::update_leaf(moved, i, i + 1, p));
+    }
+    BOOST_TEST(t::recompute_dirty(moved, p) == 33U * 31 + 3);
+    BOOST_TEST(snapshot.root() == 33U && snapshot.view().at({0, 0}) == 0U);
 }
 
 static void proofs() {
@@ -223,22 +290,89 @@ static void proofs() {
     BOOST_TEST(!t::make_inclusion_proof(a.view(), 4, path));
     std::array<std::size_t, 2> indices{1, 0};
     BOOST_TEST(t::make_multiproof(a.view(), indices, batch));
-    BOOST_TEST_EQ(batch.size(), 1U);
+    if (!BOOST_TEST(batch.size() == 1)) {
+        return;
+    }
     std::array<number, 2> const values{2, 1};
     BOOST_TEST(t::verify_multiproof(root, indices, values, 4, batch.view(), p).value());
+    // GEN-039. The same witness position cannot carry two commitments.
+    auto conflict = *batch.begin();
+    conflict.value ^= 1U;
+    std::array const duplicates{*batch.begin(), conflict};
+    BOOST_TEST(t::verify_multiproof(root, indices, values, 4, duplicates, p).error() ==
+               error::invalid_parameters);
     indices[0] = 0;
     BOOST_TEST(!t::verify_multiproof(root, indices, values, 4, batch.view(), p));
     t::basic_proof<number, 6> merged;
     t::basic_proof<number, 6> recovered;
     BOOST_TEST(t::make_inclusion_proof(a.view(), 0, path));
     BOOST_TEST(t::merge_proofs(path.view(), other.view(), merged));
-    BOOST_TEST(t::extract_proof(0, 4, merged.view(), recovered));
-    BOOST_TEST(std::ranges::equal(path.view(), recovered.view()));
-    BOOST_TEST(t::normalize_proof(merged));
-    BOOST_TEST(t::normalize_proof(merged));
+    // GEN-040. Each path recovered from the union authenticates independently.
+    for (number i = 0; i < 2; ++i) {
+        BOOST_TEST(t::extract_proof(i, 4, merged.view(), recovered));
+        BOOST_TEST(std::ranges::equal(i == 0 ? path.view() : other.view(), recovered.view()));
+        BOOST_TEST(t::verify_inclusion(root, i + 1, i, 4, recovered.view(), p) == true);
+    }
     BOOST_TEST(t::make_range_proof(a.view(), 0, 0, 2, path));
     BOOST_TEST(t::verify_range_proof(root, 0, 0, 4, std::array{1U, 2U}, path.view(), p).value());
     BOOST_TEST(!t::make_range_proof(a.view(), 0, 1, 2, path));
+}
+
+// The same arithmetic applies to a two-bit key. A pair of zeroes yields zero.
+struct sparse_pairs {
+    using key_type = number;
+    using commitment_type = number;
+    static constexpr std::size_t depth = 2;
+
+    static bool bit(number key, std::size_t level) noexcept {
+        return ((key >> (depth - level - 1)) & 1U) != 0;
+    }
+
+    static result<number> empty_at(std::size_t) { return 0U; }
+
+    static result<number> parent(std::size_t, number left, number right) {
+        return arithmetic{}.parent({}, left, right);
+    }
+};
+
+// GEN-025, GEN-041. Preserve a later sibling when removing a duplicate in place.
+static void transformations() {
+    arithmetic p;
+    tree source(4);
+    std::array<number, 4> const leaves{1, 0, 3, 4};
+    for (std::size_t i = 0; i < leaves.size(); ++i) {
+        BOOST_TEST(t::update_leaf(source, i, leaves[i], p));
+    }
+    auto const root = t::recompute_dirty(source, p);
+    t::basic_proof<number, 3> path;
+    if (!BOOST_TEST(root && t::make_inclusion_proof(source.view(), 0, path) && path.size() == 2)) {
+        return;
+    }
+    auto const canonical = path;
+    path.clear();
+    BOOST_TEST(path.push(canonical.view()[0]));
+    BOOST_TEST(path.push(canonical.view()[0]));
+    BOOST_TEST(path.push(canonical.view()[1]));
+    for (int pass = 0; pass < 2; ++pass) {
+        if (!BOOST_TEST(t::normalize_proof(path) && std::ranges::equal(path, canonical))) {
+            return;
+        }
+    }
+    std::array const siblings{path.view()[0].value, path.view()[1].value};
+    std::array<number, 1> retained{};
+    std::array<std::uint8_t, 1> mask{};
+    sparse_pairs policy;
+    BOOST_TEST(t::compress_proof(siblings, retained, mask, policy) == 1U);
+    BOOST_TEST(mask.front() == 1 && retained.front() == siblings.back());
+    std::array<number, 2> restored{};
+    BOOST_TEST(t::expand_proof(retained, mask, restored, policy));
+    BOOST_TEST(restored == siblings);
+    BOOST_TEST(t::verify_inclusion(*root, 0U, leaves.front(), restored, policy) == true);
+    BOOST_TEST(source.prune({1, 1}));
+    BOOST_TEST(source.root() == *root);
+    BOOST_TEST(t::make_inclusion_proof(source.view(), 0, path));
+    BOOST_TEST(std::ranges::equal(path, canonical));
+    BOOST_TEST(t::verify_inclusion(*root, leaves.front(), 0, 4, path.view(), p) == true);
 }
 
 static void consistency() {
@@ -325,6 +459,31 @@ static void properties() {
     }
 }
 
+// GEN-024. Unlike back_insert_iterator, advancing this cursor is observable.
+struct proof_cursor {
+    using difference_type = std::ptrdiff_t;
+    std::span<t::proof_node<number>> slots;
+    std::size_t steps{};
+
+    auto& operator*() const { return slots[steps]; }
+
+    proof_cursor& operator++() {
+        ++steps;
+        return *this;
+    }
+
+    proof_cursor operator++(int) {
+        auto previous = *this;
+        ++*this;
+        return previous;
+    }
+
+    bool operator==(std::default_sentinel_t) const { return steps == slots.size(); }
+};
+
+static_assert(std::output_iterator<proof_cursor, t::proof_node<number>>);
+static_assert(std::sentinel_for<std::default_sentinel_t, proof_cursor>);
+
 static void limits() {
     tree a(4);
     arithmetic p;
@@ -337,6 +496,11 @@ static void limits() {
     output.back().value = 43;
     auto end = t::make_inclusion_proof(a.view(), 1, output.begin() + 1, output.end() - 1);
     BOOST_TEST(end && *end == output.end() - 1);
+    std::array<t::proof_node<number>, 2> written{};
+    auto cursor =
+        t::make_inclusion_proof(a.view(), 1, proof_cursor{written}, std::default_sentinel);
+    BOOST_TEST(cursor && cursor->steps == written.size() && *cursor == std::default_sentinel);
+    BOOST_TEST(std::ranges::equal(written, std::span(output).subspan(1, 2)));
     BOOST_TEST(!t::make_inclusion_proof(a.view(), 1, output.begin() + 1, output.begin() + 2));
     BOOST_TEST(output.front().value == 42 && output.back().value == 43);
     t::basic_proof<number, 3> conflicting;
@@ -351,13 +515,12 @@ static void limits() {
     BOOST_TEST(cache.empty());
     BOOST_TEST(a.replace({2, 0}, 99));
     BOOST_TEST(!*t::validate_hashes(a.view(), p));
-    auto moved = a;
-    BOOST_TEST(*moved.root() == 99);
-    moved.clear();
-    BOOST_TEST(!moved.root());
-    BOOST_TEST(!moved.replace({80, 1}, 123));
-    BOOST_TEST(!t::recompute_path(moved, {9, 0}, p));
-    BOOST_TEST(!t::validate_hashes(moved.view(), p));
+    BOOST_TEST(a.root() == 99U);
+    a.clear();
+    BOOST_TEST(!a.root());
+    BOOST_TEST(!a.replace({80, 1}, 123));
+    BOOST_TEST(!t::recompute_path(a, {9, 0}, p));
+    BOOST_TEST(!t::validate_hashes(a.view(), p));
     BOOST_TEST(std::ranges::empty(t::topology(0).breadth_first()));
     BOOST_TEST(std::ranges::empty(t::topology(4).path_steps({99, 0})));
 }
@@ -492,6 +655,7 @@ int main() {
     geometry();
     changes();
     proofs();
+    transformations();
     consistency();
     return boost::report_errors();
 }

@@ -51,8 +51,10 @@ void construction() {
     snapshot empty;
     profile policy;
     BOOST_TEST(empty.leaves == 0 && !empty.peaks.front());
+    policy.fail = true;
     auto valid = trees::verify_forest_proof(empty, {}, {}, {}, policy);
     BOOST_TEST(valid && *valid);
+    policy.fail = false;
 
     auto left = fixture_leaf(0);
     auto right = fixture_leaf(1);

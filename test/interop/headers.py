@@ -70,8 +70,15 @@ def check_headers(headers, directory, compiler, no_exceptions):
 
     compile_unit("all", GLOBALS + "".join(includes) + umbrella +
                  "int other() { return webcpp::hash::trees::position{}.height != 0; }\n")
-    compile_unit("main", umbrella + "".join(reversed(includes)) +
-                 "int other();\nint main() { return other(); }\n")
+    compile_unit("main", umbrella + "".join(reversed(includes)) + """
+int other();
+int main() {
+    webcpp::hash::sha2_256 hasher;
+    hasher.update("abc", 3);
+    return other() || boost::hash2::to_string(hasher.result()) !=
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+}
+""")
     if shutil.which("nm"):
         symbols = subprocess.check_output(["nm", "-C", "-g", "--defined-only", *objects],
                                           text=True)
