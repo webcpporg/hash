@@ -326,7 +326,10 @@ A tree's slots already cache clean commitments. For an external fold,
 caller-assigned context ID must change with tree identity, policy
 version, layout, logical extent and hash-relevant external state.
 Use `insert_or_assign` to fill an entry and `find` to borrow a matching
-commitment until the next mutation. A different context, a missing
+commitment from a named cache until its next mutation or destruction.
+A temporary cache cannot lend a pointer. If moving a commitment into a
+slot throws, that slot is free, even when replacing an existing entry.
+Other slots keep their values. A different context, a missing
 entry and an invalidated entry all yield a null pointer. Invalidating
 reserves a slot, so `size()` still counts it. `erase` releases it.
 The cache performs no eviction. On exhaustion the caller can discard

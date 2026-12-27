@@ -124,10 +124,12 @@ struct walk_iterator {
 
 /** Makes a bounded depth-first range. */
 constexpr auto walk(position root_position, std::size_t visit_order, bool valid_shape) {
-    walk_iterator const last_value{.root_position = root_position,
-                                   .current_position = root_position,
-                                   .visit_order = visit_order,
-                                   .visit_stage = 3};
+    walk_iterator const last_value{
+        .root_position = root_position,
+        .current_position = root_position,
+        .visit_order = visit_order,
+        .visit_stage = 3,
+    };
     auto first_value = last_value;
     if (valid_shape) {
         first_value.visit_stage = 0;
@@ -277,7 +279,7 @@ public:
         return std::views::iota(std::size_t{},
                                 contains(node_position) ? height() - node_position.height : 0) |
                std::views::transform([node_position](auto step_index) {
-                   position path_node{
+                   position const path_node{
                        node_position.height + step_index,
                        node_position.offset >> step_index,
                    };

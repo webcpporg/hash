@@ -139,15 +139,26 @@ template <class Commitment, class Witness>
 [[nodiscard]] boost::system::result<Commitment> witness_value(Witness const& node_value,
                                                               position node_position) {
     if constexpr (std::same_as<std::remove_cvref_t<Witness>, Commitment>) {
-        {
-            return node_value;
-        }
+        return node_value;
     } else {
         if (node_value.location != node_position) {
             return error::invalid_parameters;
         }
         return node_value.value;
     }
+}
+
+/** Consumes one witness, reporting a truncated path before dereferencing. */
+template <class Commitment, class Iterator, class Sentinel>
+[[nodiscard]] boost::system::result<Commitment> read_witness(Iterator& proof_iter,
+                                                             Sentinel const& proof_end,
+                                                             position node_position) {
+    if (proof_iter == proof_end) {
+        return error::invalid_parameters;
+    }
+    auto witness_result = witness_value<Commitment>(*proof_iter, node_position);
+    ++proof_iter;
+    return witness_result;
 }
 
 /** Reconstructs an ordered path starting at any height. */
@@ -375,13 +386,7 @@ template <class Indices, class Values, std::ranges::input_range Range, ordered_p
             position node_position) -> boost::system::result<commitment_t<Policy>> {
         auto const target_index = detail::target_at(target_indices, node_position);
         if (target_index == target_indices.size()) {
-            if (proof_iter == proof_end) {
-                return error::invalid_parameters;
-            }
-            auto witness_result =
-                detail::witness_value<commitment_t<Policy>>(*proof_iter, node_position);
-            ++proof_iter;
-            return witness_result;
+            return detail::read_witness<commitment_t<Policy>>(proof_iter, proof_end, node_position);
         }
         if (!node_position.height) {
             return target_values[target_index];
@@ -543,8 +548,10 @@ template <class View, class Proof>
     proof_output.clear();
     return detail::emit_path(
         tree_view,
-        {base_height + static_cast<std::size_t>(std::countr_zero(range_length)),
-         start_index / range_length},
+        {
+            base_height + static_cast<std::size_t>(std::countr_zero(range_length)),
+            start_index / range_length,
+        },
         [&](auto node_value) { return proof_output.push(node_value); });
 }
 

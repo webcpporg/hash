@@ -67,7 +67,7 @@ public:
     }
 
     /** Prevents a dangling borrow from a temporary. */
-    auto peak(std::size_t) const&& = delete;
+    [[nodiscard]] auto peak(std::size_t) const&& = delete;
 
     /** Traverses occupied peaks from highest to lowest.
         @return A view borrowing this frontier until mutation. */
@@ -110,10 +110,10 @@ public:
         }
         Commitment carry_value = std::move(*leaf_result);
         std::size_t row_index = 0;
-        while (peaks_[row_index]) {
+        while (auto const& current_peak = peaks_[row_index]) {
             auto next_value = tree_policy.parent(
                 position{.height = row_index + 1, .offset = count_ >> (row_index + 1)},
-                *peaks_[row_index], carry_value);
+                *current_peak, std::as_const(carry_value));
             if (!next_value) {
                 return next_value.error();
             }

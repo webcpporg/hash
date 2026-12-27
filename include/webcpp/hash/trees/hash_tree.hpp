@@ -401,7 +401,7 @@ template <class View, ordered_policy Policy>
             return left_value.error();
         }
         auto const right_position = detail::down(node_position, 1);
-        auto expected_value = [&]() -> boost::system::result<commitment_t<Policy>> {
+        auto expected_value = [&] -> boost::system::result<commitment_t<Policy>> {
             if (!tree_view.contains(right_position)) {
                 return tree_policy.unpaired(node_position, *left_value);
             }

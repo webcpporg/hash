@@ -18,14 +18,15 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <utility>
 
 namespace webcpp::hash::trees {
 /** Fixed capacity cache.
 
-    Use distinct context IDs for every tree, policy,
- generation, extent and layout. Lookup and change take linear time in Capacity.
+    Use distinct context IDs for every tree, policy, generation, extent
+    and layout. Lookup and change take linear time in Capacity.
  @tparam Commitment Value type.
  @tparam Capacity Number of entries. */
 template <class Commitment, std::size_t Capacity>
@@ -58,15 +59,25 @@ public:
     @param node_position Logical coordinate.
     @return A borrowed value, or null for a miss. */
     [[nodiscard]] constexpr Commitment const* find(std::uint64_t context_id,
-                                                   position node_position) const {
+                                                   position node_position) const& {
         auto const slot_index = locate(context_id, node_position);
-        if (slot_index == Capacity || entries_[slot_index]->invalidated) {
+        if (slot_index == Capacity) {
             return nullptr;
         }
-        return &entries_[slot_index]->node_value;
+        auto const& cache_slot = entries_[slot_index];
+        if (!cache_slot || cache_slot->invalidated) {
+            return nullptr;
+        }
+        return std::addressof(cache_slot->node_value);
     }
 
+    /** Prevents borrowing a value from a temporary cache. */
+    [[nodiscard]] auto find(std::uint64_t, position) const&& = delete;
+
     /** Stores or replaces a commitment.
+
+        If constructing the stored commitment throws, the slot is free.
+        Other entries are unchanged.
     @param context_id Snapshot identity.
     @param node_position Logical coordinate.
     @param node_value New commitment.
@@ -83,9 +94,11 @@ public:
             if (slot_index == Capacity) {
                 return error::invalid_output_size;
             }
-            ++count_;
+        } else {
+            --count_;
         }
-        entries_[slot_index] = entry{context_id, node_position, std::move(node_value)};
+        entries_[slot_index].emplace(context_id, node_position, std::move(node_value));
+        ++count_;
         return {};
     }
 
@@ -95,7 +108,9 @@ public:
     void invalidate(std::uint64_t context_id, position node_position) {
         auto const slot_index = locate(context_id, node_position);
         if (slot_index != Capacity) {
-            entries_[slot_index]->invalidated = true;
+            if (auto& cache_slot = entries_[slot_index]) {
+                cache_slot->invalidated = true;
+            }
         }
     }
 

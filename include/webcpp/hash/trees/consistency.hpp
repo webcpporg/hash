@@ -13,6 +13,7 @@
 #include <webcpp/hash/error.hpp>
 #include <webcpp/hash/trees/concepts.hpp>
 #include <webcpp/hash/trees/proof.hpp>
+#include <webcpp/hash/trees/topology.hpp>
 
 #include <boost/system/result.hpp>
 
@@ -95,10 +96,35 @@ template <class Values, class Proof, append_only_policy Policy>
     return {};
 }
 
+namespace detail {
+/** A left sibling extends both log roots. A right sibling extends only the new one. */
+template <append_only_policy Policy>
+[[nodiscard]] boost::system::result<void> extend_log_roots(
+    position node_position, commitment_t<Policy> const& sibling_value,
+    commitment_t<Policy>& old_value, commitment_t<Policy>& new_value, Policy& tree_policy) {
+    auto const parent_position = up(node_position);
+    bool const on_right = node_position.offset % 2 != 0;
+    if (on_right) {
+        auto prefix_value = tree_policy.parent(parent_position, sibling_value, old_value);
+        if (!prefix_value) {
+            return prefix_value.error();
+        }
+        old_value = std::move(*prefix_value);
+    }
+    auto next_value = on_right ? tree_policy.parent(parent_position, sibling_value, new_value)
+                               : tree_policy.parent(parent_position, new_value, sibling_value);
+    if (!next_value) {
+        return next_value.error();
+    }
+    new_value = std::move(*next_value);
+    return {};
+}
+}  // namespace detail
+
 /** Authenticates a prefix against two external anchors.
 
-    For an empty
- prefix the old anchor must be the policy's empty root and the path empty.
+    For an empty prefix the old anchor must be the policy's empty root
+    and the path must be empty.
  @tparam Range Positioned or bare commitments in subproof order.
  @tparam Policy Append-only log policy.
  @param old_root Trusted prefix root.
@@ -121,32 +147,22 @@ template <std::ranges::input_range Range, append_only_policy Policy>
         if (proof_iter != proof_end) {
             return error::invalid_parameters;
         }
-        if (!prefix_size) {
-            auto empty_value = tree_policy.empty_root();
-            if (!empty_value) {
-                return empty_value.error();
-            }
-            if (*empty_value != old_root) {
-                return false;
-            }
+        if (prefix_size != 0) {
+            return old_root == new_root;
         }
-        return prefix_size != leaf_count || old_root == new_root;
+        auto empty_value = tree_policy.empty_root();
+        if (!empty_value) {
+            return empty_value.error();
+        }
+        return *empty_value == old_root && (leaf_count != 0 || old_root == new_root);
     }
-    auto const read_node =
-        [&](position node_position) -> boost::system::result<commitment_t<Policy>> {
-        if (proof_iter == proof_end) {
-            return error::invalid_parameters;
-        }
-        auto next_value = detail::witness_value<commitment_t<Policy>>(*proof_iter, node_position);
-        ++proof_iter;
-        return next_value;
-    };
     std::size_t row_height = std::countr_zero(prefix_size);
     auto row_index = (prefix_size >> row_height) - 1;
     auto row_size = 1 + ((leaf_count - 1) >> row_height);
     auto old_value = old_root;
     if (row_index) {
-        auto first_value = read_node({row_height, row_index});
+        auto first_value = detail::read_witness<commitment_t<Policy>>(proof_iter, proof_end,
+                                                                      {row_height, row_index});
         if (!first_value) {
             return first_value.error();
         }
@@ -155,25 +171,16 @@ template <std::ranges::input_range Range, append_only_policy Policy>
     auto new_value = old_value;
     while (row_size > 1) {
         if ((row_index ^ 1U) < row_size) {
-            auto sibling_value = read_node({row_height, row_index ^ 1U});
+            auto sibling_value = detail::read_witness<commitment_t<Policy>>(
+                proof_iter, proof_end, {row_height, row_index ^ 1U});
             if (!sibling_value) {
                 return sibling_value.error();
             }
-            position const parent_position{.height = row_height + 1, .offset = row_index / 2};
-            if (row_index % 2) {
-                auto prefix_value = tree_policy.parent(parent_position, *sibling_value, old_value);
-                if (!prefix_value) {
-                    return prefix_value.error();
-                }
-                old_value = std::move(*prefix_value);
+            auto const step_result = detail::extend_log_roots(
+                {row_height, row_index}, *sibling_value, old_value, new_value, tree_policy);
+            if (!step_result) {
+                return step_result.error();
             }
-            auto next_value = row_index % 2
-                                  ? tree_policy.parent(parent_position, *sibling_value, new_value)
-                                  : tree_policy.parent(parent_position, new_value, *sibling_value);
-            if (!next_value) {
-                return next_value.error();
-            }
-            new_value = std::move(*next_value);
         }
         ++row_height;
         row_index /= 2;

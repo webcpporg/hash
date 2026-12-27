@@ -227,7 +227,8 @@ static void changes() {
     BOOST_TEST_EQ(p.calls, 3);
     BOOST_TEST(t::recompute_dirty(b, p));
     BOOST_TEST_EQ(p.calls, 3);
-    BOOST_TEST(t::find_first_difference(a.view(), b.view())->value().offset == 0);
+    auto const difference = t::find_first_difference(a.view(), b.view());
+    BOOST_TEST(difference && *difference && (**difference).offset == 0);
     BOOST_TEST(t::copy_changed_nodes(a, b.view(), p));
     BOOST_TEST(t::compare_roots(a.view(), b.view()).value());
     BOOST_TEST(!t::equal_subtrees(a.view(), original.view(), {1, 0}).value());
@@ -399,6 +400,10 @@ static void consistency() {
             BOOST_TEST(t::make_consistency_proof(std::span(leaves).first(n), m, proof, p));
             auto ok = t::verify_consistency(old, now, m, n, proof.view(), p);
             BOOST_TEST(ok && *ok);
+            BOOST_TEST(t::verify_consistency(old ^ 1U, now, m, n, proof.view(), p) == false);
+            if (m != 0 || n == 0) {
+                BOOST_TEST(t::verify_consistency(old, now ^ 1U, m, n, proof.view(), p) == false);
+            }
             BOOST_TEST(!t::verify_consistency(old, now, n + 1, n, proof.view(), p));
         }
     }
@@ -598,12 +603,102 @@ struct audited_view : t::hash_tree_view<number> {
     result<number> root() const { return error::backend_failure; }
 };
 
+template <class Cache>
+concept cache_lookup = requires(Cache&& cache) { std::forward<Cache>(cache).find(1, {}); };
+
+namespace {
+struct hidden_address {
+    number value;
+
+    [[nodiscard]] hidden_address const* operator&() const { return nullptr; }
+};
+
+#ifndef WEBCPP_HASH_NO_EXCEPTIONS
+struct move_error {};
+
+struct checked_move {
+    bool rejected;
+
+    explicit checked_move(bool fail) : rejected(fail) {}
+
+    checked_move(checked_move const&) = default;
+    checked_move& operator=(checked_move const&) = default;
+
+    checked_move(checked_move&& other) : rejected(other.rejected) {
+        if (rejected) {
+            throw move_error{};
+        }
+    }
+
+    checked_move& operator=(checked_move&&) = default;
+};
+#endif
+
+struct overloaded_policy : arithmetic {
+    result<number> parent(t::position pos, number const& left, number const& right) {
+        return arithmetic::parent(pos, left, right);
+    }
+
+    result<number> parent(t::position, number& left, number&) {
+        left = 0;
+        return error::backend_failure;
+    }
+};
+}  // namespace
+
+// GEN-010, GEN-021, GEN-030. A match borrows the stored object from a live cache.
+static void cache_borrows() {
+    using cache_type = t::basic_hash_cache<hidden_address, 1>;
+    static_assert(cache_lookup<cache_type&> && cache_lookup<cache_type const&>);
+    static_assert(!cache_lookup<cache_type>);
+    static_assert(!cache_lookup<cache_type const>);
+    cache_type cache;
+    BOOST_TEST(cache.insert_or_assign(1, {}, hidden_address{42}));
+    auto const* value = std::as_const(cache).find(1, {});
+    BOOST_TEST(value && value->value == 42U);
+
+#ifndef WEBCPP_HASH_NO_EXCEPTIONS
+    for (bool replace : {false, true}) {
+        t::basic_hash_cache<checked_move, 2> entries;
+        BOOST_TEST(entries.insert_or_assign(1, {}, checked_move(false)));
+        if (replace) {
+            BOOST_TEST(entries.insert_or_assign(2, {}, checked_move(false)));
+        }
+        try {
+            auto const outcome = entries.insert_or_assign(2, {}, checked_move(true));
+            BOOST_TEST(!outcome);
+        } catch (move_error const&) {
+            BOOST_TEST_EQ(entries.size(), 1U);
+            BOOST_TEST(entries.find(1, {}));
+            BOOST_TEST(!entries.find(2, {}));
+        }
+        BOOST_TEST(entries.insert_or_assign(2, {}, checked_move(false)));
+        BOOST_TEST_EQ(entries.size(), 2U);
+    }
+#endif
+}
+
+// GEN-026. A failed carry cannot allow a mutable overload to edit the old peak.
+static void read_only_carry() {
+    t::basic_frontier<number, 2> peaks;
+    overloaded_policy policy;
+    BOOST_TEST(peaks.append(7U, policy));
+    policy.fail_at = 1;
+    BOOST_TEST(peaks.append(2U, policy).error() == error::backend_failure);
+    BOOST_TEST(peaks.root(policy) == 7U);
+    BOOST_TEST(peaks.append(2U, policy));
+    BOOST_TEST(peaks.root(policy) == 219U);
+}
+
 struct failing_store : t::hash_tree_view<number> {
     unsigned& reads;
+    unsigned fail_at = 1;
 
-    result<number> at(t::position) const {
-        ++reads;
-        return error::backend_failure;
+    result<number> at(t::position address) const {
+        if (++reads == fail_at) {
+            return error::backend_failure;
+        }
+        return hash_tree_view::at(address);
     }
 };
 
@@ -653,6 +748,22 @@ static void storage_failures() {
                error::backend_failure);
     BOOST_TEST_EQ(reads, 1U);
     BOOST_TEST_EQ(p.calls, 0);
+
+    tree complete(4);
+    for (number i = 0; i < 4; ++i) {
+        BOOST_TEST(t::update_leaf(complete, i, i + 1, p));
+    }
+    BOOST_TEST(t::recompute_dirty(complete, p));
+    reads = 0;
+    BOOST_TEST(t::validate_hashes(failing_store{complete.view(), reads, 0}, p) == true);
+    auto const total_reads = reads;
+    BOOST_TEST(total_reads >= 7U);
+    for (unsigned failure = 1; failure <= total_reads; ++failure) {
+        reads = 0;
+        failing_store external{complete.view(), reads, failure};
+        BOOST_TEST(t::validate_hashes(external, p).error() == error::backend_failure);
+        BOOST_TEST_EQ(reads, failure);
+    }
 
     t::basic_proof<number, 2> path;
     tree invalid(3);
@@ -803,6 +914,8 @@ static void verification_errors() {
 }
 
 int main() {
+    cache_borrows();
+    read_only_carry();
     storage_failures();
     external_roots();
     policy_failures();

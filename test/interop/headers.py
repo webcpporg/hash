@@ -98,7 +98,7 @@ int main() {
 # produce an assertion failure where an unmodified binary previously passed.
 MUTATIONS = (
     ("swapped carry operands", "trees_test", "frontier",
-     "*peaks_[row_index], carry_value", "carry_value, *peaks_[row_index]"),
+     "*current_peak, std::as_const(carry_value)", "std::as_const(carry_value), *current_peak"),
     ("stale cache hit", "trees_test", "cache",
      "->invalidated = true", "->invalidated = false"),
     ("extra forest sibling", "trees_forest_test", "forest",
