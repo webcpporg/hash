@@ -24,6 +24,10 @@ and bcrypt on `backends::botan` alone. `backends::bearssl`, `backends::openssl` 
 reference measured on 2026-11-16 that decides nothing. `NOTICE.md` keeps the notice of the
 documentation it adapts.
 
+See [Trees of commitments](doc/trees.adoc) for streaming roots, materialized snapshots,
+external folds and proofs in `<webcpp/hash/trees.hpp>`. The [quick start](example/trees_quick_start.cpp)
+uses SHA-256 and a fixed workspace.
+
 ## Building and testing
 
 hash lives in the superproject's `libs/hash`. From the root of a webcpp checkout, each lane

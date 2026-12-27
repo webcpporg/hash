@@ -16,6 +16,7 @@ of every version are on webcpp's index page.
 === Unreleased
 
 // tag::unreleased[]
+* Added bounded hash trees, incremental updates and commitment proofs.
 // end::unreleased[]
 
 [#hash-changelog-0-1-0]

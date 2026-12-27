@@ -32,6 +32,7 @@
 #include <webcpp/hash/kdf_standards.hpp>
 #include <webcpp/hash/mac.hpp>
 #include <webcpp/hash/pbkdf2.hpp>
+#include <webcpp/hash/trees.hpp>
 
 // keccak_256 and backends::xkcp when the program links XKCP (/third_party//xkcp defines
 // WEBCPP_HASH_HAS_XKCP).

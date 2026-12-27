@@ -108,6 +108,12 @@
 | link /third_party//xkcp
 | `example/ethereum_address.cpp`
 
+| authenticate ordered file blocks with a binary tree
+| <<hash-trees-first,compute_root with a SHA-256 policy>>
+| `hash2`: `/webcpp/hash//hash`
+| the default
+| `example/trees_quick_start.cpp`
+
 | compute a Nostr event id
 | <<hash-p2p-nostr,sha2_256 over NIP-01's serialization (a domain library's step)>>
 | `hash2`: `/webcpp/hash//hash`

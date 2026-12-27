@@ -76,7 +76,19 @@ webcpp.headers-alone hash : ../include :
     hash/kdf_standards.hpp
     hash/mac.hpp
     hash/pbkdf2.hpp
-    hash/scrypt.hpp ;
+    hash/scrypt.hpp
+    hash/trees.hpp
+    hash/trees/cache.hpp
+    hash/trees/concepts.hpp
+    hash/trees/consistency.hpp
+    hash/trees/fold.hpp
+    hash/trees/forest.hpp
+    hash/trees/frontier.hpp
+    hash/trees/hash_tree.hpp
+    hash/trees/policies.hpp
+    hash/trees/proof.hpp
+    hash/trees/sparse.hpp
+    hash/trees/topology.hpp ;
 # base58_with_checksum.hpp is the one header that includes webcpp::codecs, whose
 # target it needs.
 webcpp.headers-alone hash : ../include : hash/base58_with_checksum.hpp
@@ -156,6 +168,21 @@ webcpp.compile config_no_threads : config_threads_test.cpp
   : <define>WEBCPP_HASH_NO_THREADS ;
 
 hash-run error : error_test.cpp ;
+
+hash-run trees_allocation : trees_allocation_test.cpp
+  : <target-os>wasi:<linkflags>-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=aligned_alloc,--wrap=posix_memalign ;
+hash-run trees_backends : trees_backends_test.cpp : <library>/third_party//bearssl ;
+hash-run trees_concepts : trees_concepts_test.cpp ;
+hash-run trees_fold : trees_fold_test.cpp ;
+hash-run trees_forest : trees_forest_test.cpp ;
+hash-run trees_frontier : trees_frontier_test.cpp ;
+hash-run trees_mls : trees_mls_test.cpp ;
+hash-run trees_mssmt : trees_mssmt_test.cpp ;
+hash-run trees_profiles : trees_profiles_test.cpp ;
+hash-run trees_sparse : trees_sparse_test.cpp
+  : <target-os>wasi:<linkflags>-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc,--wrap=aligned_alloc,--wrap=posix_memalign ;
+hash-run trees : trees_test.cpp ;
+
 
 # Boost.Hash2's algorithms and HMAC are webcpp::hash's names for them.
 hash-run algorithms : algorithms_test.cpp ;

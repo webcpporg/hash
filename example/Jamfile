@@ -106,3 +106,24 @@ webcpp.example ethereum_address.cpp : <library>/third_party//xkcp ;
 webcpp.example password_storage.cpp : <library>/third_party//sodium
   <library>/webcpp/crypto//crypto ;
 webcpp.example subkeys.cpp : <library>/third_party//sodium ;
+
+# Ordered commitments and protocol profiles.
+webcpp.example trees_bitcoin.cpp ;
+webcpp.example trees_bittorrent_v2.cpp ;
+webcpp.example trees_custom_topology.cpp ;
+webcpp.example trees_diff.cpp ;
+webcpp.example trees_errors.cpp ;
+webcpp.example trees_inclusion_proof.cpp ;
+webcpp.example trees_incremental_update.cpp ;
+webcpp.example trees_materialized.cpp ;
+webcpp.example trees_mls.cpp ;
+webcpp.example trees_mssmt.cpp ;
+webcpp.example trees_multiproof.cpp ;
+webcpp.example trees_no_allocation.cpp ;
+webcpp.example trees_projection.cpp ;
+webcpp.example trees_quick_start.cpp ;
+webcpp.example trees_stl_range.cpp ;
+webcpp.example trees_streaming.cpp ;
+webcpp.example trees_utreexo.cpp ;
+webcpp.example trees_views.cpp ;
+webcpp.example trees_wasm.cpp ;

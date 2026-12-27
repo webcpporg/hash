@@ -72,3 +72,8 @@ webcpp.run allocation_botan_release : ../test/allocation_botan_test.cpp
   : <library>/third_party//botan <exception-handling>on $(.counting)
   : native emscripten ;
 explicit allocation_release allocation_openssl_release allocation_botan_release ;
+
+# Short correctness run and the explicit, optimized measurement program.
+webcpp.run trees_check : trees.cpp : <optimization>speed ;
+exe trees : trees.cpp : <variant>release <optimization>speed ;
+explicit trees ;

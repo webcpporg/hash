@@ -1,0 +1,950 @@
+// Copyright (c) 2026 WebCpp.org
+//
+// Distributed under the Boost Software License, Version 1.0. (See
+// accompanying file LICENSE_1_0.txt or copy at
+// https://www.boost.org/LICENSE_1_0.txt)
+
+[#hash-trees]
+== Trees of commitments
+
+[#hash-trees-overview]
+=== Choose a representation
+
+A commitment is a short value that binds data to a particular interpretation.
+In a binary tree each parent commits to its children in order. A trusted
+root lets a reader check just one leaf using the siblings along its path.
+The reader must also know the extent, the policy and the leaf's position.
+An attacker who can replace the trusted root can replace the data as well.
+
+[cols="2,2,2",options="header"]
+|===
+|I want to |Start with |What to keep
+|Reduce existing hashes |`compute_root` |One slot per count bit
+|Receive successive chunks |`basic_frontier` |Peaks and count
+|Inspect each stored node |`basic_hash_tree` |An array or a span
+|Borrow a snapshot |`hash_tree_view` |Its owner
+|Refresh changed paths |`update_leaf`, `recompute_dirty` |Clean siblings
+|Reuse an external result |`basic_hash_cache` |Context and position
+|Verify a leaf |`verify_inclusion` |Root, extent and path
+|Check several leaves |`verify_multiproof` |One set of helpers
+|Check a piece range |`verify_range_proof` |Aligned range and uncles
+|Check that a log extends a prefix |`verify_consistency` |Two trusted checkpoints
+|Update a forest |`update_forest` |Stump, batch proof and workspace
+|Verify absence |`verify_non_inclusion` |Key and sparse path
+|Compare snapshots |`diff` |Two readable views
+|Use another topology |`fold_hashes` |One frame per active level
+|===
+
+Include `<webcpp/hash/trees.hpp>` or the library umbrella and use the
+existing Jamfile target `/webcpp/hash//hash`. The synchronous family has
+no I/O or scheduler. The profiles under `example/` teach composition.
+They are local to the programs. Choose a profile before selecting a
+container. The same input bytes can produce different roots depending
+on what the policy does at the right edge.
+
+[cols="1,2,2,2",options="header"]
+|===
+|Profile |Input to the example |Absent position |What to authenticate
+|Bitcoin |Transaction IDs in block order |Duplicate the last child at that level |Full double SHA-256 digest and the transaction count from the application
+|BEP 52 |Block or piece digests |Supply the empty subtree at the missing child's height |File root and length
+|MLS |Optional public nodes at in-order positions |Hash the blank at its position |Tree hash for the ciphersuite and logical tree
+|Utreexo |Leaf digests and forest positions |Promote the survivor or keep an empty peak |Historical count and ordered roots
+|MS-SMT |Key, value and amount |Use the canonical empty at each height |Root digest, sum and branch version
+|Append-only log |Ordered leaf commitments |Promote the unpaired subtree |Log sizes and roots
+|===
+
+The table describes the data needed by each reader. A protocol may
+transmit only part of it. For example, Bitcoin puts a root in its header
+and the transaction count in its block body.
+
+....
+   topology     positions and children
+         |                 |
+         v                 v
+   algorithms <------ policy on payloads and ordered values
+         |
+         v
+   storage      slots, sparse links or a consumer callback
+
+                 root
+                /    \
+              AB      CD
+             /  \    /  \
+            A    B  C    D
+....
+
+Read AB as the commitment to A followed by B. To authenticate B in the
+four-leaf tree, the reader starts at offset 1 and uses this path.
+
+....
+height   current   witness   combination
+     0      B         A      parent(A, B)
+     1     AB        CD      parent(AB, CD)
+     2    root               compare with the trusted root
+....
+
+Each step divides the offset by two, discarding the low bit. That bit
+identifies the side of the current node. Swapping sides changes the input
+to the parent hash. An application designing a
+new profile should use distinct encodings for leaves and internal nodes,
+and length-delimit variable-sized fields. A profile that defines
+prehashed leaves should pass their bytes through unchanged.
+
+[#hash-trees-first]
+=== Compute a root
+
+Start with two real leaf digests. The policy in `trees_profiles.hpp`
+hashes ordered pairs with SHA-256. The third template argument of
+`hash_pieces` can select an incremental backend available to this build.
+The default for SHA-256 is Boost.Hash2. Check every result before reading
+it. All pieces are borrowed for the duration of one synchronous call.
+
+[source,cpp]
+----
+include::{examples}/trees_quick_start.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_quick_start.expected[]
+....
+
+[#hash-trees-concepts]
+=== Supply a policy and a projection
+
+`commitment_t<Policy>` names the policy's `commitment_type`. Treat
+metadata as part of the value when the profile authenticates it.
+`position` holds height above the leaves and the offset in that row,
+both zero-based. The position passed to `parent` addresses the result.
+
+[cols="1,3",options="header"]
+|===
+|Contract |What an implementation supplies
+|`leaf_hasher` |`leaf(position, input)` returns the committed value in a Boost.System result. A projection can supply an object, proxy or digest.
+|`binary_parent_hasher` |`parent(position, left, right)` returns the same kind of result. A function returning just the digest fails this contract.
+|`ordered_policy` |A binary policy over copyable values with `unpaired(parent_position, left)` and `empty_root()`. Empty input may return a profile error.
+|`append_only_policy` |An ordered policy that declares `append_only` true and promotes an unpaired value unchanged. Duplicate-last policies cannot use prefix proofs.
+|`tree_child_lookup` |Ordered optional child handles in results. The fold needs no linear index.
+|`sparse_policy` |Stable key directions, fixed depth, canonical empty values by height and a checked binary parent.
+|===
+
+A policy may count calls or read external context. Keep its commitment
+rules and all referenced inputs stable while using a snapshot. The
+concepts constrain expressions. Only the caller can guarantee this
+semantic rule. A policy call contributes its own time and space.
+Use a projection to select the transaction identifier without building
+another array.
+
+[source,cpp]
+----
+include::{examples}/trees_projection.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_projection.expected[]
+....
+
+A projection runs once for each consumed element. Here only the identifier
+reaches the policy. Changing an independent `amount` field cannot change
+this result unless the identifier changes too.
+
+The two `compute_root` overloads accept an input range or an input iterator
+and its sentinel. They share the same single-pass reduction. A temporary
+range is safe for the call because the returned result owns its value.
+Keep the policy and workspace available as lvalues. In the next example
+the caller owns the vector and assigns a special meaning to a zero digest.
+Filtering before hashing changes both the extent and the later positions.
+Only do this when the application's leaf numbering allows it.
+
+[source,cpp]
+----
+include::{examples}/trees_stl_range.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_stl_range.expected[]
+....
+
+[#hash-trees-streaming]
+=== Keep a frontier
+
+A frontier stores a complete subtree for each set bit in its count.
+Appending a leaf consumes occupied slots like a binary carry. The
+following rows show the active peaks after successive appends.
+
+....
+  1     A
+  2     AB
+  3     AB  C
+  4     ABCD
+  5     ABCD  E
+  6     ABCD  EF
+  7     ABCD  EF  G
+  8     ABCDEFGH
+....
+
+Use `std::bit_width(n)` slots for a maximum of n leaves. Use the
+number of value bits in size_t for a stream with no smaller known bound.
+An append commits the new peaks only after successful hashing.
+A failed range append retains its accepted prefix. A root query folds
+a private right edge, so the next insertion can continue. A fresh
+`compute_root` or `compute_roots` first clears the workspace. Inspect
+`roots()` to read the peaks in descending height order. The returned view
+borrows the frontier until its next mutation. Read a specific height with
+`peak` only when it is below the template argument `Levels`.
+
+For a forest `compute_roots` reports success through a void result and
+leaves the peaks in the workspace. This operation requires only leaf
+processing and binary combination. A single-root query additionally needs
+an ordered policy. A frontier drops the descendants of completed peaks.
+Keep a separate store if readers will later request paths to those leaves.
+`validate_frontier` checks the correspondence between occupied slots and
+count bits. It cannot recover or check discarded leaves.
+
+[source,cpp]
+----
+include::{examples}/trees_streaming.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_streaming.expected[]
+....
+
+[#hash-trees-containers]
+=== Materialize the nodes
+
+For a positive power-of-two capacity L, `storage_size(L)` returns
+L + (L - 1) slots. For a partial final row specify the actual number of
+leaves in the smallest enclosing perfect tree. Check representability
+before rounding to a power of two. The logical positions on the right
+beyond the last real node are virtual. The policy supplies their effect
+through `unpaired`. Only physical slots containing a commitment contribute
+to `size()`, including dirty ones. This is a scan of storage.
+`leaf_count()` on the view reports the logical extent.
+
+An array owns its elements and a copy has independent elements.
+A span borrows its elements and copying it aliases them. Initialize
+unused slots empty. Keep the owner alive and stationary during every
+borrow. Mutations change what views observe and invalidate traversals
+that depend on values. Reacquire views after moving, clearing or
+replacing the owner. Writers require exclusive access.
+
+`topology` describes a perfect binary envelope independently of the slot
+type. Check `validate_shape` before using a runtime capacity. An invalid
+capacity gives a topology with zero leaves. For a borrowed `hash_tree_view`
+also check `valid()`, which verifies the extent and available slot count.
+The constructor's default logical count of zero means a full envelope.
+Use a frontier when the input can actually be empty.
+
+The three questions below help distinguish positions from values.
+
+[cols="1,3",options="header"]
+|===
+|Question |Operation
+|Is this position in the envelope? |`topology::contains` tests the row and offset. Check it before mapping a slot with `index`.
+|Is it in the logical tree? |`hash_tree_view::contains` excludes fully virtual branches even when there is room in the physical buffer.
+|Can I read the commitment? |`hash_tree_view::at` requires a clean, engaged slot at that logical position. An engaged all-zero digest is readable.
+|===
+
+`nodes()` exposes the whole physical buffer in storage order, including
+unused slots. `dirty_nodes()` selects the slots requiring work.
+`clear()` discards every slot value while retaining the envelope and
+storage. Both layouts use the same logical positions. A direct view
+over external slots needs no owning tree object.
+
+[source,cpp]
+----
+include::{examples}/trees_materialized.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_materialized.expected[]
+....
+
+[#hash-trees-iterators]
+=== Traverse positions and values
+
+The same logical tree can store slots in breadth-first or in-order
+layout. Geometry views own coordinates. Depth-first traversals
+produce positions by value and support independent forward cursors.
+For the four-leaf tree, the three depth-first orders and the breadth-first
+order visit the following positions.
+
+....
+  preorder     root AB A B CD C D
+  inorder      A AB B root C CD D
+  postorder    A B AB C D CD root
+  breadth      root AB CD A B C D
+....
+
+`level` selects a row and `levels()` yields rows from the leaves upward.
+`subtree` uses preorder. `internal_nodes()` leaves out the bottom row.
+`children` yields the left child then the right. `path_steps` pairs each
+ancestor with the opposite child of that ancestor before filtering.
+`ancestors` and `siblings` select one component of each pair, nearest
+first. Invalid positions have empty geometry traversals.
+
+Geometry covers the entire envelope. For a partial tree, test each
+position with the materialized view's `contains` before accessing it.
+The topology's `leaves()` yields coordinates. The materialized tree's
+`leaves()` borrows read-only slots in logical leaf order, independent of
+their physical layout. A filter can select engaged slots before a transform
+reads their values. Keep both the storage and any filter or transform
+view alive while using its iterators.
+
+[source,cpp]
+----
+include::{examples}/trees_views.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_views.expected[]
+....
+
+[#hash-trees-algorithms]
+=== Update and compare snapshots
+
+....
+        ABCD *              * recompute once
+        /    \
+      AB *   CD             CD remains usable
+     /  \
+    A'   B'
+....
+
+Changing two siblings dirties the same ancestors. `recompute_dirty`
+visits the affected paths in postorder. A failed parent leaves its
+ancestors unavailable. Completed subtrees may be reused on retry.
+Use a separate candidate when the old snapshot must remain readable.
+A tree's slots already cache clean commitments. For an external fold,
+`basic_hash_cache` also allows bounded independent memoization. Its
+caller-assigned context ID must change with tree identity, policy
+version, layout, logical extent and hash-relevant external state.
+Use `insert_or_assign` to fill an entry and `find` to borrow a matching
+commitment until the next mutation. A different context, a missing
+entry and an invalidated entry all yield a null pointer. Invalidating
+reserves a slot, so `size()` still counts it. `erase` releases it.
+The cache performs no eviction. On exhaustion the caller can discard
+an entry or skip caching the result.
+
+[source,cpp]
+----
+include::{examples}/trees_incremental_update.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_incremental_update.expected[]
+....
+
+[#hash-trees-retention]
+==== Keep a commitment or rebuild its branch
+
+For complete snapshots, `update_leaf` runs the leaf policy before writing.
+A failing leaf operation leaves the tree unchanged. `replace` accepts an
+already computed commitment and marks its ancestors dirty. Replacing an
+internal node assumes the caller can vouch for the new subtree commitment.
+It does not supply the descendants that produced it.
+
+[cols="1,3",options="header"]
+|===
+|Operation |When to use it
+|`invalidate_path` |Keep the specified node. Mark only its ancestors dirty.
+|`invalidate_subtree` |Keep all leaves. Mark internal positions inside the branch, including its root, and all its ancestors dirty.
+|`recompute` |Rebuild the dirty part below and including the requested position. Ancestors above it may still be dirty.
+|`recompute_path` |Invalidate the path and rebuild the root, including any other pending edits.
+|`prune` |Keep a clean commitment and discard every stored descendant. A dirty or absent branch root fails the lookup before any change.
+|===
+
+Consider a reader who still needs paths to A and B. The reader may
+discard C and D after authenticating CD. The path for B still works.
+
+....
+       before                 after pruning CD
+         root                          root
+        /    \                        /    \
+      AB      CD                    AB     [CD]
+     /  \    /  \                  /  \
+    A    B  C    D                A    B
+....
+
+Pruning reduces the number of engaged slots. Capacity and the trusted
+root stay the same. A path for C now needs the missing sibling D.
+Before editing inside a pruned branch, restore enough commitments to
+rebuild the affected paths. A full `validate_hashes` needs every logical
+node, even under a retained commitment.
+
+[#hash-trees-comparison]
+==== Synchronize two snapshots
+
+`compare_roots` checks the entire commitment and requires equal leaf
+counts. `equal_subtrees` compares a chosen logical coordinate. A physical
+layout difference is harmless when the logical positions and policy
+agree. `diff` skips descendants of matching commitments. This assumes
+compatible policy, extent and context, plus authenticated snapshots.
+Matching commitments are evidence under those assumptions. They do
+not establish byte-for-byte equality for uncommitted payload fields
+or prove the structure of arbitrary untrusted storage. Use
+`validate_hashes` to recompute stored parents from their children.
+This check starts from leaf commitments. Authenticate the original input
+by applying the leaf policy separately.
+
+A `diff` visitor receives differing leaves from left to right. Return true
+to continue, false to stop or a Boost.System error to abort.
+`find_first_difference` stops at the earliest differing leaf and yields
+an empty optional for equal trees. `copy_changed_nodes` copies changed
+leaf commitments to disjoint candidate storage and rebuilds the affected
+parents. Discard the candidate on failure. Fetching the payloads and
+publishing the new state are the application's responsibility.
+
+[source,cpp]
+----
+include::{examples}/trees_diff.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_diff.expected[]
+....
+
+[#hash-trees-proofs]
+=== Authenticate selected positions
+
+Hash the leaf according to its policy before verification. In a path,
+each witness stores a position and a commitment. A consumer that
+already validated wire framing can also pass a range of bare commitments
+in canonical order. The verifier infers orientation from the trusted
+index. It consumes the entire proof. A missing right sibling is
+implicit. There is no universal binary proof encoding.
+
+`basic_proof` owns a fixed-capacity array of positioned witnesses and
+requires default-initializable entries. Its `view()` borrows the occupied
+prefix until the next change. `proof_view` and `multiproof_view` both
+denote read-only spans. The verifier also accepts an input range of
+witnesses produced on demand. Keep the underlying source alive until
+verification finishes.
+
+For a height _h_ reserve at most _h_ slots in an individual path.
+`make_inclusion_proof` either clears and fills a bounded proof or writes
+through an output iterator up to a sentinel. On success that overload
+returns the iterator just past the last witness. A failed write may leave
+a prefix in the output. The generator reads siblings, so the caller must
+obtain the actual target leaf separately.
+
+[source,cpp]
+----
+include::{examples}/trees_inclusion_proof.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_inclusion_proof.expected[]
+....
+
+A multiproof shares the same off-path subtree between targets.
+Here the two targets need only CD.
+
+....
+                 root
+                /    \
+              AB     [CD]
+             /  \
+            A*   B*
+....
+
+Supply unique targets in any order with values in matching order.
+The witness set contains maximal untargeted subtrees in left-to-right
+depth-first order. Merging individual paths instead gives a positioned
+union. Extract individual paths from that union with `extract_proof`.
+`normalize_proof` keeps the first occurrence at each address and rejects
+conflicts. Authenticate the extracted result against a trusted anchor.
+
+For A and B the individual paths are [B, CD] and [A, CD]. Their
+`merge_proofs` union contains B, CD and A. The canonical multiproof
+contains only CD because the verifier already receives A and B.
+Supply a nonempty sequence of distinct in-range targets. The sequence
+and its matching commitments must support indexing. For _k_ targets,
+_k_ times the height bounds the number of helpers. Check that product
+before sizing a buffer.
+
+[source,cpp]
+----
+include::{examples}/trees_multiproof.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_multiproof.expected[]
+....
+
+[#hash-trees-consistency]
+==== Check two log checkpoints
+
+For an append-only log, `make_consistency_proof` reads already committed
+leaves and emits an RFC 9162 prefix subproof. Bind both sizes and both
+roots to trusted checkpoints. For equal sizes require equal anchors and
+an empty proof. For a zero prefix require the policy's empty root and no
+witnesses. This is a local convention for the trivial prefix. A shrinking
+extent is an error. A forest with deletions has different semantics.
+
+For example, a log with two leaves A and B can grow to A, B, C.
+The old commitment AB is complete, so the only witness is C.
+`verify_consistency` combines AB with C and checks the new root.
+For a nonempty prefix ending inside a larger subtree the first helper
+may instead be a complete subtree of that prefix. Generation needs
+indexable committed leaves. Verification needs only an input range
+of helpers in subproof order. Reserve the new tree height plus one
+witness for the initial subtree.
+
+The proof algorithm follows
+https://www.rfc-editor.org/rfc/rfc9162.html#section-2.1[RFC 9162 section 2.1].
+The policy supplies the hash, distinct leaf and parent domain prefixes,
+and the empty log root. Set the append-only marker only for a log with
+these promotion and prefix semantics.
+
+[#hash-trees-examples]
+=== Protocol profiles
+
+==== Bitcoin transactions and witness trees
+
+....
+  A   B   C   D   E  (E)
+    AB      CD      EE   (EE)
+       ABCD           EEEE
+               root
+....
+
+The parent uses two full SHA-256 rounds. The four-byte checksum in
+`checksums.hpp` serves a different encoding. The adapter compares
+real sibling digests before synthetic duplication and propagates the
+mutation flag from descendants. Only a full tree can establish that
+no off-path mutation occurred. An individual path cannot authenticate
+that flag. A block header authenticates the root digest. Displayed
+transaction IDs reverse the byte order used in the example.
+
+An empty input returns the zero digest and a single identifier passes
+through unchanged. In the diagram the two parenthesized entries are
+synthetic. The path for E therefore needs only ABCD. A fourth real C in
+the sequence A, B, C, C produces the same digest as A, B, C but sets the
+mutation flag. A, B, B, C has no equal pair at a sibling boundary.
+A, B, A, B has equal sibling commitments one level above the leaves.
+
+[source,cpp]
+----
+include::{examples}/trees_bitcoin.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_bitcoin.expected[]
+....
+
+For SegWit replace the coinbase leaf with 32 zero bytes and use
+witness transaction IDs elsewhere. Hash the resulting root with the
+reserved value using the full double hash. Only this final commitment
+is compared to the coinbase output.
+
+==== BitTorrent v2 files
+
+....
+  block 0      block 1    short block    missing
+  SHA-256      SHA-256    SHA-256        32 zero bytes
+       piece 0                   piece 1
+                     file root
+
+  missing leaf      Z0 = 32 zero bytes
+  missing piece     Z1 = SHA-256(Z0 || Z0)
+  real zero block        SHA-256(16384 zero bytes)
+....
+
+Use one tree per nonempty file. Publish only real pieces when the file
+is larger than the piece length. The root is independent of that
+length. A peer with only metadata may still lack the complete layer.
+
+Read real blocks of 16 KiB, hashing only the bytes present in the final
+block. Piece length must be a power of two of at least 16 KiB.
+With 65,537 bytes and 32 KiB pieces the published layer contains three
+hashes. The fourth piece is implicit. It represents two missing blocks,
+so filling its slot with the empty leaf digest would give a different
+root. The example first reconstructs the file root, then checks the last
+real piece using a single-leaf proof over the completed piece layer.
+
+[source,cpp]
+----
+include::{examples}/trees_bittorrent_v2.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_bittorrent_v2.expected[]
+....
+
+For a range request use a materialized power-of-two envelope, including
+any requested virtual values. Count base heights from the leaves.
+The index must be a multiple of the length, which is a power of two at
+least two. BEP 52 recommends at most 512 entries. The range proves its
+own internal layers. Supply the uncles above it, nearest first.
+The caller checks correspondence to the outstanding request, framing,
+piece length and negotiated proof layers. The generic verifier here
+requires a complete path to the supplied anchor.
+
+For example, take a full eight-block envelope and request two commitments
+at base height 1 starting at index 2. They cover blocks 4 through 7.
+
+....
+                     trusted root
+                     /          \
+            [blocks 0..3]      blocks 4..7
+                               /         \
+  base height 1             piece 2     piece 3
+  base height 0               4  5        6  7
+....
+
+`make_range_proof` supplies the bracketed uncle. `verify_range_proof`
+combines the requested pair itself, then checks the ordered path to the
+anchor. For a request covering the whole base row there are no uncles.
+
+[#hash-trees-forest]
+==== Utreexo and retained forest proofs
+
+A client tracking selected outputs can keep a *stump* instead of storing all
+nodes. A stump records the historical number of additions and one root for
+each set bit, in descending order of height. Thirteen leaves give three
+roots. Each horizontal bar represents a different perfect tree.
+
+[listing]
+....
+height        3                   2          0
+             / \                 / \         |
+range      [ 0 ... 7 ]         [ 8 ... 11 ] [12]
+width          8                    4         1
+....
+
+Use `basic_frontier` for the initial append stream. For subsequent removals,
+copy the peaks into a `forest_snapshot`, indexed by height. A removed tree
+leaves an empty peak in a slot still selected by the historical count.
+An engaged zero digest counts as present. An empty child promotes its
+surviving sibling. The policy combines two present children in order with
+SHA-512/256. This digest has its own initialization values.
+
+Pair each target commitment with a `forest_position` before sorting.
+Height zero is the leaf row and the offset counts across the whole row.
+For example, in the eight-leaf layout, local position 11 is at height 1,
+offset 3. A leaf promoted into this slot stays a valid target. Convert wire
+indices using the layout of the sender. Preserve height and offset when
+moving between a local tree and a fixed 63-row layout.
+
+. Use `make_forest_proof` with a node lookup to emit the missing siblings
+in ascending row and column order. Siblings shared by two targets appear
+only once. A client holding only the stump needs a proof provider.
+. Authenticate the batch with `verify_forest_proof`. Each affected root
+must match its own trusted slot. A well-formed mismatch yields false.
+. Call `update_forest` to check the old proof, apply all deletions, then
+append the new commitments. Keep the old snapshot until the result succeeds.
+. Use `update_forest_proof` to refresh another, previously retained proof
+against the returned change. Supply indices into the new batch to remember
+additional members. The function checks both the old and new proof.
+
+Call `forest_requirements` for conservative element counts before reserving
+scratch. A batch of t targets needs t pending slots and at most 63t proof
+nodes. Processing a row costs at most O(t log(t + 2)) comparisons with
+a bounded heap. Refresh may scan the old proof and changed nodes to locate
+each required sibling. Use separate non-overlapping spans for all inputs,
+outputs and scratch. The returned snapshot owns its roots. The removal,
+addition and consumed-root traces borrow workspace until the next write.
+The frontier and the snapshot perform no transport, UTXO encoding or
+persistent storage.
+
+[source,cpp]
+----
+include::{examples}/trees_utreexo.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_utreexo.expected[]
+....
+
+[#hash-trees-fold]
+=== Hash an external topology
+
+Use `fold_hashes` when positions come from your own tree. A
+`tree_child_lookup` accepts a position and a zero-based child ordinal.
+Return the next handle inside an optional, an empty optional at the end,
+or an error if required data is missing. Each call should take constant
+time for linear traversal. A plain integer return cannot distinguish
+an absent child from a failed lookup.
+
+The combiner sees a sized random-access view of the completed child
+commitments, in order. A view with no elements lets it supply a leaf,
+a virtual value, or a commitment from a trusted cache. A sink can write
+the resulting value at the current address. Keep the view and references
+inside the call. Each callback returns a result. On failure, earlier
+calls to the sink remain visible, so use a candidate store when publishing
+the whole tree in one step.
+
+This catalogue uses an enumeration as its address space. Three children
+fit in one frame. Two frames cover the root and its leaves.
+
+[source,cpp]
+----
+include::{examples}/trees_custom_topology.cpp[tag=example]
+----
+
+[listing]
+....
+include::{examples}/trees_custom_topology.expected[]
+....
+
+For height _h_ in edges, allocate _h_ + 1 frames of the selected arity.
+The fold uses constant space beyond these frames. Each node occurrence
+makes one call to the combiner and one to the sink. Each edge takes a
+lookup, with one further lookup per node to discover the end.
+At the depth limit, a scan of the active path distinguishes an ancestor
+cycle from a short stack. Keep child order and shape stable throughout.
+
+[#hash-trees-mls]
+=== Hash the public MLS tree
+
+https://www.rfc-editor.org/rfc/rfc9420.html#section-7.8[RFC 9420 section 7.8]
+commits to the node type, position or children, and optional public body.
+The leaf index participates even for a blank leaf. The same empty digest
+cannot stand for two different blank positions. In a perfect tree of
+eight leaves the in-order root is 7 and leaf indices 0 to 7 occupy the
+even positions. Pair the direct path and copath before filtering.
+
+....
+                 7
+          3             11
+      1       5       9     13
+    A   B   _   _   E   F  G   _
+    0   2   4   6   8  10 12  14
+
+ A's direct path      1    3    7
+ A's copath           2    5   11
+ Keep the pairs     (1,2)    (7,11)
+....
+
+In this example from RFC 9420 Table 2, node 5 has an empty resolution.
+Its pair drops out. The node bodies arrive from the MLS decoder.
+The adapter below handles the TreeHashInput framing for suites 1 to 7.
+The encoded digest length occupies two bytes for SHA-512.
+
+[source,cpp]
+----
+include::{examples}/trees_mls.hpp[tag=tree-input]
+----
+
+The first public tree in the
+https://github.com/mlswg/mls-implementations/blob/66e31c515528f7e69c4ad440fcedb733f4b0bf33/test-vectors.md[MLS working-group validation vectors]
+uses SHA-256. Start with its two cached leaf commitments. After removing
+the left leaf, hash the blank at leaf index zero and the now blank parent.
+The right leaf stays in place.
+
+[source,cpp]
+----
+include::{examples}/trees_mls.cpp[tag=example]
+----
+
+[listing]
+....
+include::{examples}/trees_mls.expected[]
+....
+
+An MLS implementation remains responsible for decoding nodes, checking
+signatures and credentials, and applying proposals. The distinct parent
+hash in RFC 9420 section 7.9 uses a public key, an upstream parent hash
+and the original sibling tree hash. Before computing that last hash,
+blank the excluded unmerged leaves and remove their indices from
+descendant unmerged lists. Cache entries for different exclusions need
+separate contexts.
+
+[#hash-trees-sparse]
+=== Sparse keys and authenticated sums
+
+A ledger may have a handful of assets and a 256-bit key for each.
+Keep one node for each prefix that actually occurs. Share nodes on
+the way to a fork. The diagram shows keys that start with the bits
+0, 1, 0 and 0, 1, 1 in traversal order.
+
+....
+           root
+          /    \
+         0      empty
+       /   \
+   empty    01
+           /  \
+         010  011
+....
+
+The example uses the two branch encodings of Taproot Assets. A trusted
+root includes the total amount. A match requires equality of the sum
+and the digest. The application chooses which version to trust.
+
+[source,cpp]
+----
+include::{examples}/trees_mssmt.hpp[tag=commitment,indent=0]
+----
+
+A `sparse_policy` provides the key type, depth, bit order, commitment type,
+canonical empty commitment at each height and ordered parent operation.
+A key identifies exactly one path. For MS-SMT the first decision uses
+the least significant bit of byte zero. A leaf hashes the value followed
+by the unsigned 64-bit sum in big-endian order. V0 hashes both child
+digests followed by their total. V1 puts each amount after its own digest.
+Only two canonical empty children retain the original chain of empties.
+
+[source,cpp]
+----
+include::{examples}/trees_mssmt.hpp[tag=policy,indent=0]
+----
+
+Initialize the 257-entry table once. Keep it immutable and alive until
+the last tree or policy using it is destroyed. For at most _n_ distinct
+keys of depth _d_, `sparse_storage_size` checks a conservative bound
+of 1 + _nd_ slots for nonempty trees. The application owns the arena.
+It must keep the span stable and exclusively available to the tree.
+Use separate scratch space for _d_ sibling commitments. The tree
+checks the proposed path, including each sum, before publishing it.
+An error can overwrite scratch space. The old root remains usable.
+
+A membership proof and an absence proof use the same ordered siblings.
+Start the absence calculation with the canonical empty leaf. In a proof
+the sibling of the leaf comes first. Rebuild upward using key bits in
+reverse. The example wire adapter omits empty siblings and writes one bit
+per level, least significant bit first. Here E denotes the empty value
+at the indicated height.
+
+....
+height                 0    1    2    3
+uncompressed           E0   A    E2   B
+bitmap bits            1    0    1    0
+explicit commitments        A         B
+....
+
+The encoder writes a big-endian two-byte count, the explicit commitments,
+then a 32-byte bitmap. This adapter rejects an explicit empty sibling,
+trailing bytes and a count inconsistent with the bitmap. Checking the
+encoding does not authenticate the proof. Obtain the expected commitment
+from an authenticated snapshot before verifying. Use `verify_update`
+to check both roots of a single-key replacement against one sibling path.
+Insertion, replacement, removal and proof checking each take O(_d_)
+steps for constant-cost node operations. Erasing a key recycles every
+prefix the remaining keys no longer use.
+
+[source,cpp]
+----
+include::{examples}/trees_mssmt.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_mssmt.expected[]
+....
+
+[#hash-trees-memory]
+=== Budget work and storage
+
+[cols="2,2,2",options="header"]
+|===
+|Operation |Work beyond storage and policy costs |Additional space
+|Streaming build |Linear parent calls, amortized constant carries |One optional per count bit
+|Finalization |At most the tree height h |One running commitment
+|Materialized lookup |Constant |One value
+|Point edit |O(h) |At most h + 1 frames
+|Prune |Linear in the envelope subtree |One traversal cursor
+|Invalidate a subtree |Subtree traversal plus the path above it |One traversal cursor
+|Compare snapshots |Constant for matching roots, linear worst case |O(h) call stack
+|Dirty batch |One combine per distinct dirty parent, plus marking paths |At most h + 1 frames
+|Complete traversal |Linear in visited positions |One traversal cursor
+|Cache access |Linear in cache capacity |One entry per stored node
+|Individual path |O(h) |At most h siblings
+|k-target proof |O(k) scans per visited position plus O(k squared) validation |O(h) call stack and bounded output
+|Range verification |Linear in requested length plus h |O(h) call stack
+|Consistency |Linear generation, logarithmic verification |O(h) output and generation stack
+|External fold |One combine per node occurrence |h + 1 frames sized for maximum arity
+|Sparse replacement |Linear in key depth d |d commitments
+|Sparse verification |Linear in d |One running commitment
+|===
+
+Use disjoint output and scratch ranges, except for operations explicitly
+defined in place. Checked counts measure elements. Check multiplication
+by element size before allocating bytes. Tree code allocates no heap
+storage. A provider, a user callback or a consumer container may allocate.
+On WASM32 both size_t and the stack budget need particular attention.
+
+[source,cpp]
+----
+include::{examples}/trees_no_allocation.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_no_allocation.expected[]
+....
+
+[source,cpp]
+----
+include::{examples}/trees_wasm.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_wasm.expected[]
+....
+
+[#hash-trees-errors]
+=== Handle errors
+
+Check a Boost.System result for success before reading its value.
+For a verifier returning a boolean, success means that verification
+ran to completion. Inspect the contained boolean to decide whether the
+claim matched the anchor. A false verification result is a structurally
+valid mismatch. A malformed path, inconsistent position
+or missing materialized node yields `invalid_parameters`. Exhausted
+output or scratch space yields `invalid_output_size`. Count and sum
+overflow yield `input_too_long`. Never use a failed result's output.
+A policy can also reject an empty input or return the original backend
+error. Never accept a zero digest as a fallback. The same result checks
+work in a build with exceptions disabled.
+
+[source,cpp]
+----
+include::{examples}/trees_errors.cpp[tag=example,indent=0]
+----
+
+[listing]
+....
+include::{examples}/trees_errors.expected[]
+....
+
+[#hash-trees-testing]
+=== Reproduce the checks
+
+From the superproject root run `b2 -a libs/hash/test libs/hash/example`
+and `b2 -a libs/hash/doc`. To run a single guide program and check its
+output use `b2 -a libs/hash/example//trees_quick_start.output`.
+The offline tests include known answers and deterministic differential
+checks. The optional drivers in `test/interop` and
+`test/trees_mls_vectors.py` read separately supplied upstream corpora.
+See `test/interop/README.md` for the revisions and commands.
+
+To measure the same operations on a deployment target, build
+`b2 libs/hash/bench//trees variant=release optimization=speed`.
+Run the resulting program once without arguments for a correctness
+check and again with `--measure` to emit CSV. It compares roots with
+a level-by-level reference and exercises materialized updates and
+proofs separately. Inputs are existing digests except for the block
+hash, the pair hash and the protocol-specific cases.
+
+For one million prehashed leaves the program reserves 21 frontier slots.
+In release tests the frontier took 704 bytes with GCC 14 on Linux x86-64
+and 700 bytes on wasm32. The reference used a row of 32,000,000 bytes.
+These figures count the explicit work buffers. A WebAssembly runtime can
+reserve additional memory. Allow memory growth when measuring the large
+reference row under Emscripten.

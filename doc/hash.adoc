@@ -42,6 +42,8 @@ include::jamfile.adoc[]
 
 include::digests.adoc[]
 
+include::trees.adoc[]
+
 include::macs.adoc[]
 
 include::kdfs.adoc[]
