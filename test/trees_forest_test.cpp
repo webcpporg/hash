@@ -84,6 +84,13 @@ void construction() {
     BOOST_TEST(count && *count == 0);
     valid = trees::verify_forest_proof(second->next, both, {}, pending, policy);
     BOOST_TEST(valid && *valid);
+    // Both targets fit the proof heap, but only one can be recorded for deletion.
+    std::array<node, 1> removed{};
+    auto const original = second->next;
+    auto const short_trace = trees::update_forest(second->next, both, {}, {},
+                                                  {.pending = pending, .removed = removed}, policy);
+    BOOST_TEST(short_trace.error() == hash::error::invalid_output_size);
+    BOOST_TEST(second->next.leaves == original.leaves && second->next.peaks == original.peaks);
 }
 
 // UTR-013, UTR-014 and UTR-020
@@ -123,12 +130,16 @@ void validation() {
         hash::error::backend_failure);
     proof[0].location.offset = 1;
     BOOST_TEST(!trees::verify_forest_proof(state, targets, witness, pending, policy));
+    auto const original = state;
+    BOOST_TEST(trees::update_forest(state, targets, witness, std::array<digest, 1>{b},
+                                    {.pending = pending}, policy)
+                   .error() == hash::error::invalid_parameters);
     proof[0].location.offset = 0;
     proof[0].value = c;
     auto const failed = trees::update_forest(state, targets, witness, std::array<digest, 1>{b},
                                              {.pending = pending}, policy);
     BOOST_TEST(!failed && failed.error() == hash::error::invalid_parameters);
-    BOOST_TEST(state.leaves == 3 && state.peaks[1] == *parent);
+    BOOST_TEST(state.leaves == original.leaves && state.peaks == original.peaks);
     policy.fail = true;
     BOOST_TEST(trees::verify_forest_proof(state, targets, witness, pending, policy).error() ==
                hash::error::backend_failure);
@@ -211,6 +222,11 @@ void bounds() {
                hash::error::input_too_long);
     BOOST_TEST(trees::update_forest({}, {}, {}, values, {}, policy).error() ==
                hash::error::invalid_output_size);
+    ++state.leaves;
+    BOOST_TEST(trees::verify_forest_proof(state, {}, {}, {}, policy).error() ==
+               hash::error::invalid_parameters);
+    BOOST_TEST(trees::make_forest_proof<digest>(state.leaves, {}, reader{}, {}, {}).error() ==
+               hash::error::input_too_long);
     state.leaves = 0;
     state.peaks[0] = digest{};
     BOOST_TEST(!trees::verify_forest_proof(state, {}, {}, {}, policy));
@@ -305,7 +321,7 @@ void canonical_positions() {
     BOOST_TEST((output[3].location == point{1, 2}));
 }
 
-// A batch's output is only valid if both proofs and all buffers check out.
+// UTR-014, UTR-019, UTR-020. A failed refresh must leave the old proof reusable.
 void rejection() {
     profile policy;
     digest const a{1};
@@ -324,7 +340,15 @@ void rejection() {
     };
     std::array left{node{.location = {.height = 0, .offset = 0}, .value = a}};
     snapshot state{.leaves = 1, .peaks = {a}};
+    auto const original = state;
     auto input = std::array<digest, 1>{b};
+    // The carry records the new leaf, the previous peak and their parent.
+    for (std::size_t capacity : {1U, 2U}) {
+        auto const short_trace = trees::update_forest(
+            state, {}, {}, input, {.added = std::span(added).first(capacity)}, policy);
+        BOOST_TEST(short_trace.error() == hash::error::invalid_output_size);
+        BOOST_TEST(state.leaves == original.leaves && state.peaks == original.peaks);
+    }
     auto failed = trees::update_forest(state, left, {}, input, {.pending = pending}, policy);
     BOOST_TEST(!failed && failed.error() == hash::error::invalid_output_size);
     failed = trees::update_forest(
@@ -335,6 +359,32 @@ void rejection() {
     if (!BOOST_TEST(changed.has_value())) {
         return;
     }
+    std::array<std::size_t, 1> const remember{0};
+    auto invalid = left;
+    invalid.front().location.offset = 1;
+    BOOST_TEST(trees::update_forest_proof(state, invalid, {}, *changed, {}, pending, targets, proof,
+                                          policy)
+                   .error() == hash::error::invalid_parameters);
+    auto incomplete = *changed;
+    incomplete.added = {};
+    BOOST_TEST(
+        trees::update_forest_proof(state, left, {}, incomplete, {}, pending, targets, proof, policy)
+            .error() == hash::error::invalid_parameters);
+    BOOST_TEST(trees::update_forest_proof(state, {}, {}, incomplete, remember, pending, targets,
+                                          proof, policy)
+                   .error() == hash::error::invalid_parameters);
+    BOOST_TEST(
+        trees::update_forest_proof(state, {}, {}, *changed, remember, pending, {}, proof, policy)
+            .error() == hash::error::invalid_output_size);
+    policy.fail = true;
+    BOOST_TEST(
+        trees::update_forest_proof(state, left, {}, *changed, {}, pending, targets, proof, policy)
+            .error() == hash::error::backend_failure);
+    policy.fail = false;
+    auto const retry = trees::update_forest_proof(state, left, {}, *changed, remember, pending,
+                                                  targets, proof, policy);
+    BOOST_TEST(retry && retry->targets == 2 && retry->siblings == 0 && targets[0].value == a &&
+               targets[1].value == b);
     std::array<std::size_t, 1> bad_index{1};
     BOOST_TEST(!trees::update_forest_proof(state, left, {}, *changed, bad_index, pending, targets,
                                            proof, policy));
@@ -352,7 +402,7 @@ void rejection() {
     policy.fail = true;
     failed = trees::update_forest(state, {}, {}, input, scratch, policy);
     BOOST_TEST(!failed && failed.error() == hash::error::backend_failure);
-    BOOST_TEST(state.peaks[0] == a && state.leaves == 1);
+    BOOST_TEST(state.leaves == original.leaves && state.peaks == original.peaks);
 }
 
 }  // namespace

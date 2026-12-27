@@ -369,7 +369,7 @@ template <class Tree, ordered_policy Policy>
     return recompute_dirty(tree_store, tree_policy);
 }
 
-/** Checks each stored parent against its children.
+/** Checks each stored parent against its children, stopping at the first failed lookup.
  @tparam View Readable tree.
  @tparam Policy Ordered operations.
  @param tree_view Snapshot under review.
@@ -385,10 +385,10 @@ template <class View, ordered_policy Policy>
             continue;
         }
         auto parent_value = tree_view.at(node_position);
-        auto left_value = tree_view.at(detail::down(node_position, 0));
         if (!parent_value) {
             return parent_value.error();
         }
+        auto left_value = tree_view.at(detail::down(node_position, 0));
         if (!left_value) {
             return left_value.error();
         }

@@ -32,8 +32,15 @@ struct arithmetic {
     static constexpr bool append_only = true;
     int calls = 0;
     int fail_at = -1;
+    bool reject_leaf = false;
+    bool reject_empty = false;
 
-    static result<number> leaf(t::position /*unused*/, number value) { return value; }
+    result<number> leaf(t::position /*unused*/, number value) const {
+        if (reject_leaf) {
+            return error::backend_failure;
+        }
+        return value;
+    }
 
     result<number> parent(t::position /*unused*/, number a, number b) {
         if (++calls == fail_at) {
@@ -44,7 +51,12 @@ struct arithmetic {
 
     static result<number> unpaired(t::position /*unused*/, number value) { return value; }
 
-    static result<number> empty_root() { return 0U; }
+    result<number> empty_root() const {
+        if (reject_empty) {
+            return error::backend_failure;
+        }
+        return 0U;
+    }
 };
 
 struct box {
@@ -586,6 +598,113 @@ struct audited_view : t::hash_tree_view<number> {
     result<number> root() const { return error::backend_failure; }
 };
 
+struct failing_store : t::hash_tree_view<number> {
+    unsigned& reads;
+
+    result<number> at(t::position) const {
+        ++reads;
+        return error::backend_failure;
+    }
+};
+
+// GEN-018, GEN-048. A failed external read ends validation immediately.
+static void storage_failures() {
+    arithmetic p;
+    tree incomplete(2);
+    unsigned reads = 0;
+    BOOST_TEST(t::validate_hashes(failing_store{incomplete.view(), reads}, p).error() ==
+               error::backend_failure);
+    BOOST_TEST_EQ(reads, 1U);
+    BOOST_TEST_EQ(p.calls, 0);
+
+    t::basic_proof<number, 2> path;
+    tree invalid(3);
+    BOOST_TEST(t::validate_hashes(invalid.view(), p).error() == error::invalid_parameters);
+    BOOST_TEST(t::make_multiproof(invalid.view(), std::array{0U}, path).error() ==
+               error::invalid_parameters);
+    for (auto index : {0U, 1U}) {
+        incomplete.clear();
+        BOOST_TEST(t::update_leaf(incomplete, index, 1U, p));
+        BOOST_TEST(t::recompute_dirty(incomplete, p).error() == error::invalid_parameters);
+        BOOST_TEST(!incomplete.root());
+        BOOST_TEST(incomplete.replace({1, 0}, 32U));
+        BOOST_TEST(t::validate_hashes(incomplete.view(), p).error() == error::invalid_parameters);
+        BOOST_TEST(t::make_multiproof(incomplete.view(), std::array{index}, path).error() ==
+                   error::invalid_parameters);
+    }
+    tree absent(2);
+    BOOST_TEST(t::compare_roots(incomplete.view(), absent.view()).error() ==
+               error::invalid_parameters);
+}
+
+// GEN-026, GEN-034. Failed leaf hashing and finalization must leave earlier values usable.
+static void policy_failures() {
+    arithmetic p;
+    std::array const values{1U, 2U, 3U};
+    tree snapshot(4, {}, t::layout::breadth_first, 3);
+    t::basic_frontier<number, 3> peaks;
+    for (auto value : values) {
+        BOOST_TEST(t::update_leaf(snapshot, value - 1, value, p));
+        BOOST_TEST(peaks.append(value, p));
+    }
+    auto const expected = 33U * 31U + 3U;
+    BOOST_TEST(t::recompute_dirty(snapshot, p) == expected);
+    p.reject_leaf = true;
+    BOOST_TEST(t::update_leaf(snapshot, 0, 9U, p).error() == error::backend_failure);
+    BOOST_TEST(snapshot.root() == expected);
+    BOOST_TEST(peaks.append(4U, p).error() == error::backend_failure);
+    BOOST_TEST_EQ(peaks.size(), 3U);
+    p.fail_at = p.calls + 1;
+    BOOST_TEST(peaks.root(p).error() == error::backend_failure);
+    BOOST_TEST(t::validate_frontier(peaks));
+    BOOST_TEST(peaks.root(p) == expected);
+    p.reject_leaf = false;
+    auto const original = snapshot;
+    BOOST_TEST(t::update_leaf(snapshot, 2, 9U, p));
+    BOOST_TEST(t::recompute_dirty(snapshot, p) == expected + 6U);
+    unsigned visited = 0;
+    auto const walk =
+        t::diff(original.view(), snapshot.view(), [&](t::position pos) -> result<bool> {
+            BOOST_TEST((pos == t::position{0, 2}));
+            ++visited;
+            return true;
+        });
+    BOOST_TEST(walk && *walk);
+    BOOST_TEST_EQ(visited, 1U);
+}
+
+// GEN-037, GEN-044, GEN-048. A mismatch is distinct from an unusable proof.
+static void proof_failures() {
+    arithmetic p;
+    t::basic_proof<number, 0> none;
+    t::basic_proof<number, 3> path;
+    BOOST_TEST(t::verify_consistency(1, 2, 0, 2, none.view(), p) == false);
+    p.reject_empty = true;
+    BOOST_TEST(t::verify_consistency(0, 2, 0, 2, none.view(), p).error() == error::backend_failure);
+    p.reject_empty = false;
+    BOOST_TEST(path.push({{0, 1}, 2}));
+    BOOST_TEST(t::verify_consistency(1, 33, 1, 2, path.view(), p) == true);
+    BOOST_TEST(t::extract_proof(0, 2, path.view(), none).error() == error::invalid_output_size);
+    BOOST_TEST(path.push({{0, 1}, 3}));
+    BOOST_TEST(t::verify_consistency(1, 33, 1, 2, path.view(), p).error() ==
+               error::invalid_parameters);
+    t::basic_proof<number, 2> extracted;
+    BOOST_TEST(t::extract_proof(0, 2, path.view(), extracted).error() == error::invalid_parameters);
+
+    std::array const group{1U, 2U, 3U, 4U};
+    auto const expected = 33U * 31U + 97U;
+    for (int fail = 1; fail <= 3; ++fail) {
+        p.calls = 0;
+        p.fail_at = fail;
+        BOOST_TEST(t::verify_range_proof(expected, 0, 0, 4, group, none.view(), p).error() ==
+                   error::backend_failure);
+        BOOST_TEST_EQ(p.calls, fail);
+    }
+    p.fail_at = -1;
+    BOOST_TEST(t::verify_range_proof(expected, 0, 0, 4, group, none.view(), p) == true);
+    BOOST_TEST(t::verify_range_proof(expected + 1, 0, 0, 4, group, none.view(), p) == false);
+}
+
 static void verification_errors() {
     arithmetic p;
     tree partial(4, {}, t::layout::breadth_first, 3);
@@ -647,6 +766,9 @@ static void verification_errors() {
 }
 
 int main() {
+    storage_failures();
+    policy_failures();
+    proof_failures();
     verification_errors();
     branches();
     properties();
