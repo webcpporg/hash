@@ -391,6 +391,9 @@ Matching commitments are evidence under those assumptions. They do
 not establish byte-for-byte equality for uncommitted payload fields
 or prove the structure of arbitrary untrusted storage. Use
 `validate_hashes` to recompute stored parents from their children.
+It also compares the root reported by the view with the commitment
+stored at the root position, even when the tree has only one leaf.
+A readable but stale root gives `false`. A missing slot gives an error.
 Validation stops on the first failed lookup. In particular, a failed
 parent read must not trigger further reads from an external store.
 This check starts from leaf commitments. Authenticate the original input

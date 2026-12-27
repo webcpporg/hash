@@ -607,6 +607,43 @@ struct failing_store : t::hash_tree_view<number> {
     }
 };
 
+struct indexed_view : t::hash_tree_view<number> {
+    number advertised;
+    unsigned& root_reads;
+
+    result<number> at(t::position address) const {
+        if (address == shape().root()) {
+            ++root_reads;
+        }
+        return hash_tree_view::at(address);
+    }
+
+    result<number> root() const { return advertised; }
+};
+
+// GEN-018, GEN-048. A separate root index can lag behind the slots.
+static void external_roots() {
+    arithmetic p;
+    for (auto count : {1U, 4U}) {
+        tree snapshot(count);
+        unsigned reads = 0;
+        auto const expected = count == 1 ? 1U : 33U * 31U + 97U;
+        indexed_view external{snapshot.view(), expected, reads};
+        BOOST_TEST(t::validate_hashes(external, p).error() == error::invalid_parameters);
+        for (number i = 0; i < count; ++i) {
+            BOOST_TEST(t::update_leaf(snapshot, i, i + 1, p));
+        }
+        BOOST_TEST(t::recompute_dirty(snapshot, p) == expected);
+        reads = 0;
+        BOOST_TEST(t::validate_hashes(external, p) == true);
+        BOOST_TEST_EQ(reads, 1U);
+        external.advertised = 0;
+        reads = 0;
+        BOOST_TEST(t::validate_hashes(external, p) == false);
+        BOOST_TEST_EQ(reads, 1U);
+    }
+}
+
 // GEN-018, GEN-048. A failed external read ends validation immediately.
 static void storage_failures() {
     arithmetic p;
@@ -767,6 +804,7 @@ static void verification_errors() {
 
 int main() {
     storage_failures();
+    external_roots();
     policy_failures();
     proof_failures();
     verification_errors();

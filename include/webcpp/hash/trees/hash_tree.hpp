@@ -369,7 +369,9 @@ template <class Tree, ordered_policy Policy>
     return recompute_dirty(tree_store, tree_policy);
 }
 
-/** Checks each stored parent against its children, stopping at the first failed lookup.
+/** Checks the reported root against its slot and each parent against its children.
+
+    Validation stops at the first failed lookup. A single leaf is its own root.
  @tparam View Readable tree.
  @tparam Policy Ordered operations.
  @param tree_view Snapshot under review.
@@ -380,11 +382,17 @@ template <class View, ordered_policy Policy>
     if (!tree_view.valid()) {
         return error::invalid_parameters;
     }
+    auto const root_position = tree_view.shape().root();
+    auto const stored_root = tree_view.at(root_position);
+    if (!stored_root) {
+        return stored_root.error();
+    }
     for (auto const node_position : tree_view.shape().internal_nodes()) {
         if (!tree_view.contains(node_position)) {
             continue;
         }
-        auto parent_value = tree_view.at(node_position);
+        auto const parent_value =
+            node_position == root_position ? stored_root : tree_view.at(node_position);
         if (!parent_value) {
             return parent_value.error();
         }
@@ -414,7 +422,7 @@ template <class View, ordered_policy Policy>
     if (!root_value) {
         return root_value.error();
     }
-    return true;
+    return *root_value == *stored_root;
 }
 
 /** Compares commitments in the same policy and context.
