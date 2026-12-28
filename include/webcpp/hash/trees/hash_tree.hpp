@@ -285,13 +285,13 @@ private:
         }
         auto const right_position = detail::down(node_position, 1);
         if (!view().contains(right_position)) {
-            return tree_policy.unpaired(node_position, *left_value);
+            return detail::combine_single(tree_policy, node_position, *left_value);
         }
         auto const right_value = view().at(right_position);
         if (!right_value) {
             return right_value.error();
         }
-        return tree_policy.parent(node_position, *left_value, *right_value);
+        return detail::combine_pair(tree_policy, node_position, *left_value, *right_value);
     }
 
 public:
@@ -423,13 +423,13 @@ template <class View, ordered_policy Policy>
         auto const right_position = detail::down(node_position, 1);
         auto expected_value = [&] -> boost::system::result<commitment_t<Policy>> {
             if (!tree_view.contains(right_position)) {
-                return tree_policy.unpaired(node_position, *left_value);
+                return detail::combine_single(tree_policy, node_position, *left_value);
             }
             auto right_value = tree_view.at(right_position);
             if (!right_value) {
                 return right_value.error();
             }
-            return tree_policy.parent(node_position, *left_value, *right_value);
+            return detail::combine_pair(tree_policy, node_position, *left_value, *right_value);
         }();
         if (!expected_value) {
             return expected_value.error();

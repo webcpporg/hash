@@ -178,7 +178,7 @@ template <class Policy, class Range>
         auto parent_position = up(node_position);
         auto const combine_node = [&] -> boost::system::result<commitment_t<Policy>> {
             if (sibling_position.offset >= row_size) {
-                return tree_policy.unpaired(parent_position, current_value);
+                return detail::combine_single(tree_policy, parent_position, current_value);
             }
             if (proof_iter == proof_end) {
                 return error::invalid_parameters;
@@ -188,9 +188,10 @@ template <class Policy, class Range>
                 return sibling_value.error();
             }
             ++proof_iter;
-            return node_position.offset % 2
-                       ? tree_policy.parent(parent_position, *sibling_value, current_value)
-                       : tree_policy.parent(parent_position, current_value, *sibling_value);
+            return node_position.offset % 2 ? detail::combine_pair(tree_policy, parent_position,
+                                                                   *sibling_value, current_value)
+                                            : detail::combine_pair(tree_policy, parent_position,
+                                                                   current_value, *sibling_value);
         };
         auto next_value = combine_node();
         if (!next_value) {
@@ -328,14 +329,16 @@ template <ordered_policy Policy, class Terminal, class Read>
                 if (!left_slot) {
                     return error::invalid_state;
                 }
-                current_value = tree_policy.parent(up(current_node), *left_slot, *current_value);
+                current_value =
+                    detail::combine_pair(tree_policy, up(current_node), *left_slot, *current_value);
                 left_slot.reset();
             } else if (current_node.offset < (last_leaf >> current_node.height)) {
                 left_slot.emplace(std::move(*current_value));
                 ++current_node.offset;
                 break;
             } else {
-                current_value = tree_policy.unpaired(up(current_node), *current_value);
+                current_value =
+                    detail::combine_single(tree_policy, up(current_node), *current_value);
             }
             current_node = up(current_node);
         }

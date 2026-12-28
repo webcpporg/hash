@@ -131,6 +131,13 @@ both zero-based. The position passed to `parent` addresses the result.
 |`sparse_policy` |Stable key directions, fixed depth, canonical empty values by height and a checked binary parent.
 |===
 
+A parent receives its position and both children as const lvalues.
+A leaf receives its position as a const lvalue and its input with the
+projected value category. An unpaired node receives a private copy of
+the position and a read-only child. Sparse key lookup and empty-node
+callbacks also receive a private copy of the bit index or height.
+References to these arguments are valid only for the call.
+
 A policy may count calls or read external context. Keep its commitment
 rules and all referenced inputs stable while using a snapshot. The
 concepts constrain expressions. Only the caller can guarantee this

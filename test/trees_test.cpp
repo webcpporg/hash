@@ -99,6 +99,49 @@ void projections(arithmetic& p, t::basic_frontier<number, 3>& f) {
     BOOST_TEST(t::compute_root(bits, p, f, [](proxy b) { return b ? 1U : 0U; }) == 31U);
 }
 
+// GEN-007, GEN-020. A two-leaf consumer backed only by a caller-owned span.
+struct pair_workspace {
+    std::span<number, 2> slots;
+    std::size_t count{};
+    unsigned queries{};
+
+    void clear() { count = 0; }
+
+    result<void> append(number input, arithmetic& policy) {
+        if (count == slots.size()) {
+            return error::invalid_output_size;
+        }
+        auto const value = policy.leaf({.height = 0, .offset = count}, input);
+        if (!value) {
+            return value.error();
+        }
+        slots[count++] = *value;
+        return {};
+    }
+
+    result<number> root(arithmetic& policy) {
+        ++queries;
+        if (count != slots.size()) {
+            return error::invalid_parameters;
+        }
+        return policy.parent({.height = 1, .offset = 0}, slots[0], slots[1]);
+    }
+};
+
+void external_workspace() {
+    arithmetic policy;
+    std::array<number, 2> storage{};
+    pair_workspace workspace{.slots = storage};
+    std::array const input{1U, 2U, 3U};
+    BOOST_TEST(t::compute_root(input, policy, workspace).error() == error::invalid_output_size);
+    BOOST_TEST_EQ(workspace.queries, 0U);
+    BOOST_TEST(t::compute_root(input.begin(), input.begin() + 2, policy, workspace) == 33U);
+    BOOST_TEST(t::compute_root(std::span(input).last(2), policy, workspace) == 65U);
+    BOOST_TEST_EQ(workspace.queries, 2U);
+    BOOST_TEST_EQ(storage.front(), 2U);
+    BOOST_TEST_EQ(storage.back(), 3U);
+}
+
 void stream() {
     arithmetic p;
     t::basic_frontier<number, 3> f;
@@ -379,7 +422,9 @@ struct sparse_pairs {
 
     static result<number> empty_at(std::size_t /*level*/) { return 0U; }
 
-    static result<number> parent(std::size_t /*level*/, number left, number right) {
+    static result<number> parent(std::size_t&&, number, number) = delete;
+
+    static result<number> parent(std::size_t const& /*level*/, number left, number right) {
         return arithmetic{}.parent({}, left, right);
     }
 };
@@ -707,6 +752,55 @@ using checked_move = std::optional<checked_payload>;
 static_assert(std::is_move_constructible_v<checked_move>);
 static_assert(!std::is_nothrow_move_constructible_v<checked_move>);
 #endif
+
+// GEN-004, GEN-026, GEN-036, GEN-038. Only the expressions in the concepts are valid.
+struct borrowed_policy {
+    using commitment_type = number;
+    static constexpr bool append_only = true;
+
+    static result<number> empty_root() { return 0U; }
+
+    static result<number> leaf(t::position const& /*unused*/, number value) { return value; }
+
+    static result<number> leaf(t::position&&, number) = delete;
+
+    static result<number> parent(t::position const& /*unused*/, number const& left,
+                                 number const& right) {
+        return (left * 31U) + right;
+    }
+
+    template <class Position, class Left, class Right>
+    static result<number> parent(Position&&, Left&&, Right&&) = delete;
+
+    static result<number> unpaired(t::position& pos, number const& left) {
+        pos.offset = 0;
+        return left;
+    }
+};
+
+static_assert(t::append_only_policy<borrowed_policy>);
+static_assert(t::leaf_hasher<borrowed_policy, t::position, number>);
+
+void borrowed_children() {
+    borrowed_policy policy;
+    std::array const leaves{1U, 2U, 3U};
+    std::array const indices{0U, 1U, 2U};
+    t::basic_frontier<number, 2> peaks;
+    BOOST_TEST(t::compute_root(leaves, policy, peaks) == 1026U);
+    tree partial(4, std::array<t::node_slot<number>, 7>(), t::layout::breadth_first, 3);
+    for (std::size_t index = 0; index < leaves.size(); ++index) {
+        BOOST_TEST(t::update_leaf(partial, index, leaves[index], policy));
+    }
+    BOOST_TEST(t::recompute_dirty(partial, policy) == 1026U);
+    BOOST_TEST(t::validate_hashes(partial.view(), policy) == true);
+    t::basic_proof<number, 3> path;
+    BOOST_TEST(t::verify_multiproof(1026U, indices, leaves, 3, path.view(), policy) == true);
+    BOOST_TEST(t::make_inclusion_proof(partial.view(), 2, path));
+    BOOST_TEST(t::verify_inclusion(1026U, 3U, 2, 3, path.view(), policy) == true);
+    path.clear();
+    BOOST_TEST(t::make_consistency_proof(leaves, 1, path, policy));
+    BOOST_TEST(t::verify_consistency(1U, 1026U, 1, 3, path.view(), policy) == true);
+}
 
 struct overloaded_policy {
     using commitment_type = number;
@@ -1322,6 +1416,8 @@ int main() {
     snapshot_reads();
     cache_borrows();
     read_only_carry();
+    borrowed_children();
+    external_workspace();
     storage_failures();
     external_roots();
     policy_failures();

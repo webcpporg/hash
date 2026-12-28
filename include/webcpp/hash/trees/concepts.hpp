@@ -73,6 +73,23 @@ concept ordered_policy =
     @tparam Policy An ordered policy explicitly supporting prefix proofs. */
 template <class Policy>
 concept append_only_policy = ordered_policy<Policy> && Policy::append_only;
+
+namespace detail {
+/** Match binary_parent_hasher even when an intermediate or its address is writable. */
+template <class Policy, class Position>
+[[nodiscard]] boost::system::result<commitment_t<Policy>> combine_pair(
+    Policy& tree_policy, Position const& node_position, commitment_t<Policy> const& left_value,
+    commitment_t<Policy> const& right_value) {
+    return tree_policy.parent(node_position, left_value, right_value);
+}
+
+/** Lend the policy its own position without exposing the traversal cursor. */
+template <class Policy>
+[[nodiscard]] boost::system::result<commitment_t<Policy>> combine_single(
+    Policy& tree_policy, position node_position, commitment_t<Policy> const& child_value) {
+    return tree_policy.unpaired(node_position, child_value);
+}
+}  // namespace detail
 }  // namespace webcpp::hash::trees
 
 #endif  // WEBCPP_HASH_TREES_CONCEPTS_HPP

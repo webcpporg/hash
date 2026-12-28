@@ -85,6 +85,20 @@ template <sparse_policy Policy>
 }
 
 namespace detail {
+/** Pass the bit ordinal by value so the policy cannot advance a path cursor. */
+template <sparse_policy Policy>
+[[nodiscard]] bool path_bit(Policy const& tree_policy, typename Policy::key_type const& leaf_key,
+                            std::size_t bit_index) noexcept {
+    return tree_policy.bit(leaf_key, bit_index);
+}
+
+/** Give empty_at a writable height isolated from the caller's proof index. */
+template <sparse_policy Policy>
+[[nodiscard]] boost::system::result<commitment_t<Policy>> empty_node(Policy const& tree_policy,
+                                                                     std::size_t node_height) {
+    return tree_policy.empty_at(node_height);
+}
+
 /** Consumes siblings bottom up, optionally replacing consumed inputs with staged descendants. */
 template <sparse_policy Policy>
 [[nodiscard]] boost::system::result<commitment_t<Policy>> sparse_fold(
@@ -97,10 +111,12 @@ template <sparse_policy Policy>
     auto current_value = leaf_value;
     for (std::size_t child_height = 0; child_height < Policy::depth; ++child_height) {
         auto const& sibling_value = proof_nodes[child_height];
-        auto const right_side = tree_policy.bit(leaf_key, Policy::depth - 1 - child_height);
+        auto const right_side =
+            detail::path_bit(tree_policy, leaf_key, Policy::depth - 1 - child_height);
         auto const next_value =
-            right_side ? tree_policy.parent(child_height + 1, sibling_value, current_value)
-                       : tree_policy.parent(child_height + 1, current_value, sibling_value);
+            right_side
+                ? detail::combine_pair(tree_policy, child_height + 1, sibling_value, current_value)
+                : detail::combine_pair(tree_policy, child_height + 1, current_value, sibling_value);
         if (!next_value) {
             return next_value.error();
         }
@@ -172,7 +188,7 @@ public:
         auto slot_index = root_;
         for (std::size_t bit_index = 0; bit_index < Policy::depth && slot_index != absent;
              ++bit_index) {
-            slot_index = slots_[slot_index].children[policy.bit(leaf_key, bit_index)];
+            slot_index = slots_[slot_index].children[detail::path_bit(policy, leaf_key, bit_index)];
         }
         return read(slot_index, 0);
     }
@@ -211,7 +227,7 @@ public:
         if (!path_info) {
             return path_info.error();
         }
-        auto const empty_leaf = policy.empty_at(0);
+        auto const empty_leaf = detail::empty_node(policy, 0);
         if (!empty_leaf) {
             return empty_leaf.error();
         }
@@ -258,7 +274,7 @@ private:
     [[nodiscard]] boost::system::result<commitment_type> read(std::size_t slot_index,
                                                               std::size_t node_height) const {
         if (slot_index == absent) {
-            return policy.empty_at(node_height);
+            return detail::empty_node(policy, node_height);
         }
         auto const& slot_value = slots_[slot_index].value;
         if (!slot_value) {
@@ -279,7 +295,7 @@ private:
             auto sibling_index = absent;
             if (slot_index != absent) {
                 ++path_info.existing;
-                auto const right_side = policy.bit(leaf_key, bit_index);
+                auto const right_side = detail::path_bit(policy, leaf_key, bit_index);
                 auto const& child_slots = slots_[slot_index].children;
                 sibling_index = child_slots[!right_side];
                 slot_index = child_slots[right_side];
@@ -317,9 +333,10 @@ private:
                  std::size_t node_depth) noexcept {
         while (slot_index != absent) {
             auto& node_slot = slots_[slot_index];
-            auto const next_index = node_depth == Policy::depth
-                                        ? absent
-                                        : node_slot.children[policy.bit(leaf_key, node_depth)];
+            auto const next_index =
+                node_depth == Policy::depth
+                    ? absent
+                    : node_slot.children[detail::path_bit(policy, leaf_key, node_depth)];
             node_slot.value.reset();
             node_slot.children[0] = free_;
             free_ = slot_index;
@@ -342,7 +359,7 @@ private:
             if (node_depth == Policy::depth) {
                 return;
             }
-            slot_link = &node_slot.children[policy.bit(leaf_key, node_depth)];
+            slot_link = &node_slot.children[detail::path_bit(policy, leaf_key, node_depth)];
         }
         auto const removed_slot = *slot_link;
         *slot_link = absent;
@@ -437,7 +454,7 @@ template <sparse_policy Policy>
     if (proof_nodes.size() != Policy::depth) {
         return error::invalid_parameters;
     }
-    auto const empty_leaf = tree_policy.empty_at(0);
+    auto const empty_leaf = detail::empty_node(tree_policy, 0);
     if (!empty_leaf) {
         return empty_leaf.error();
     }
@@ -468,7 +485,7 @@ template <sparse_policy Policy>
     if (proof_nodes.size() != Policy::depth) {
         return error::invalid_parameters;
     }
-    auto const empty_leaf = tree_policy.empty_at(0);
+    auto const empty_leaf = detail::empty_node(tree_policy, 0);
     if (!empty_leaf) {
         return empty_leaf.error();
     }
@@ -538,7 +555,7 @@ template <sparse_policy Policy>
     std::ranges::fill(empty_bits, std::uint8_t{0});
     std::size_t output_count = 0;
     for (std::size_t node_height = 0; node_height < Policy::depth; ++node_height) {
-        auto const empty_value = tree_policy.empty_at(node_height);
+        auto const empty_value = detail::empty_node(tree_policy, node_height);
         if (!empty_value) {
             return empty_value.error();
         }
@@ -584,7 +601,7 @@ template <sparse_policy Policy>
     }
     std::size_t input_index = 0;
     for (std::size_t node_height = 0; node_height < Policy::depth; ++node_height) {
-        auto const empty_value = tree_policy.empty_at(node_height);
+        auto const empty_value = detail::empty_node(tree_policy, node_height);
         if (!empty_value) {
             return empty_value.error();
         }

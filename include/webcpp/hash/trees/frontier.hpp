@@ -103,17 +103,17 @@ public:
             return Levels == std::numeric_limits<std::size_t>::digits ? error::input_too_long
                                                                       : error::invalid_output_size;
         }
-        auto leaf_result = tree_policy.leaf(position{.height = 0, .offset = count_},
-                                            std::forward<Input>(leaf_input));
+        position const leaf_position{.height = 0, .offset = count_};
+        auto leaf_result = tree_policy.leaf(leaf_position, std::forward<Input>(leaf_input));
         if (!leaf_result) {
             return leaf_result.error();
         }
         Commitment carry_value = std::move(*leaf_result);
         std::size_t row_index = 0;
         while (auto const& current_peak = peaks_[row_index]) {
-            auto next_value = tree_policy.parent(
-                position{.height = row_index + 1, .offset = count_ >> (row_index + 1)},
-                *current_peak, std::as_const(carry_value));
+            auto next_value = detail::combine_pair(
+                tree_policy, position{.height = row_index + 1, .offset = count_ >> (row_index + 1)},
+                *current_peak, carry_value);
             if (!next_value) {
                 return next_value.error();
             }
@@ -153,12 +153,12 @@ public:
             auto const& left_peak = peaks_[current_row];
             auto const combine_row = [&] -> boost::system::result<Commitment> {
                 if ((right_index & 1U) == 0) {
-                    return tree_policy.unpaired(parent_position, right_value);
+                    return detail::combine_single(tree_policy, parent_position, right_value);
                 }
                 if (!left_peak) {
                     return error::invalid_state;
                 }
-                return tree_policy.parent(parent_position, *left_peak, right_value);
+                return detail::combine_pair(tree_policy, parent_position, *left_peak, right_value);
             };
             auto next_value = combine_row();
             if (!next_value) {

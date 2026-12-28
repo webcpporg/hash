@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <iostream>
 #include <span>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -384,13 +385,27 @@ bool read_case(std::istream& input, std::string_view mode, totals& observed) {
         ++observed.metadata;
         return read_metadata(input);
     }
+    if (mode != "inclusion" && mode != "consistency") {
+        return false;
+    }
     ++observed.ct;
     return read_log(input, mode == "consistency");
+}
+
+void unknown_tag() {
+    // A negative inclusion case must only be consumed under its own tag.
+    std::istringstream record("0 0 1 2 00 00");
+    totals observed;
+    BOOST_TEST(!read_case(record, "unknown", observed));
+    BOOST_TEST_EQ(observed.ct, 0U);
+    BOOST_TEST(read_case(record, "inclusion", observed));
+    BOOST_TEST_EQ(observed.ct, 1U);
 }
 }  // namespace
 
 int main() {
     mutation_levels();
+    unknown_tag();
     totals observed;
     std::string mode;
     while (std::cin >> mode) {

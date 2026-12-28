@@ -46,10 +46,16 @@ struct reader {
     }
 };
 
+// GEN-004. A carry must not select a writable pair overload.
+struct read_only_profile : profile {
+    using profile::parent;
+    static result<digest> parent(point const&, digest&, digest&) = delete;
+};
+
 // UTR-001, UTR-002, UTR-003, UTR-009 and UTR-012
 void construction() {
     snapshot empty;
-    profile policy;
+    read_only_profile policy;
     BOOST_TEST(empty.leaves == 0 && !empty.peaks.front());
     policy.fail = true;
     auto valid = trees::verify_forest_proof(empty, {}, {}, {}, policy);

@@ -270,7 +270,8 @@ template <class Policy, class Visit>
         if (!left_value || !right_value) {
             return left_value ? left_value : right_value;
         }
-        auto parent_result = tree_policy.parent(parent_position, *left_value, *right_value);
+        auto parent_result =
+            detail::combine_pair(tree_policy, parent_position, *left_value, *right_value);
         if (!parent_result) {
             return parent_result.error();
         }
@@ -395,7 +396,7 @@ template <class Policy>
                 return error::invalid_output_size;
             }
             auto parent_result =
-                tree_policy.parent(current_position, *previous_peak, current_value);
+                detail::combine_pair(tree_policy, current_position, *previous_peak, current_value);
             if (!parent_result) {
                 return parent_result.error();
             }

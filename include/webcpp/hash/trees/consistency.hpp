@@ -92,14 +92,16 @@ template <append_only_policy Policy>
     auto const parent_position = up(node_position);
     bool const on_right = node_position.offset % 2 != 0;
     if (on_right) {
-        auto prefix_value = tree_policy.parent(parent_position, sibling_value, old_value);
+        auto prefix_value =
+            detail::combine_pair(tree_policy, parent_position, sibling_value, old_value);
         if (!prefix_value) {
             return prefix_value.error();
         }
         old_value = std::move(*prefix_value);
     }
-    auto next_value = on_right ? tree_policy.parent(parent_position, sibling_value, new_value)
-                               : tree_policy.parent(parent_position, new_value, sibling_value);
+    auto next_value =
+        on_right ? detail::combine_pair(tree_policy, parent_position, sibling_value, new_value)
+                 : detail::combine_pair(tree_policy, parent_position, new_value, sibling_value);
     if (!next_value) {
         return next_value.error();
     }

@@ -5,11 +5,12 @@
 // https://www.boost.org/LICENSE_1_0.txt)
 
 // tag::example[]
+#include "trees_profiles.hpp"
+
 #include <webcpp/hash/trees/frontier.hpp>
 #include <webcpp/hash/trees/hash_tree.hpp>
 
 #include <boost/system/result.hpp>
-#include "trees_profiles.hpp"
 
 #include <array>
 #include <cstddef>
@@ -22,8 +23,18 @@ using digest = example::hash_bytes;
 using slot = trees::node_slot<digest>;
 
 namespace {
-struct counted : example::torrent {
+struct counted {
+    using commitment_type = digest;
+    static constexpr auto leaf = example::torrent::leaf;
+    static constexpr auto empty_root = example::torrent::empty_root;
+
+    example::torrent policy;
     std::size_t calls{};
+
+    [[nodiscard]] boost::system::result<digest> unpaired(trees::position pos,
+                                                         digest const& left) const {
+        return policy.unpaired(pos, left);
+    }
 
     boost::system::result<digest> parent(trees::position pos, digest const& a, digest const& b) {
         ++calls;

@@ -41,8 +41,9 @@ struct policy {
     bool* fail_empty;
     std::size_t fail_at{};
 
-    static bool bit(key_type input_key, std::size_t bit_index) noexcept {
-        return (input_key & (1U << bit_index)) != 0;
+    // GEN-004. Changing the private ordinal must not advance the cursor.
+    static bool bit(key_type input_key, std::size_t& bit_index) noexcept {
+        return (input_key & (1U << bit_index++)) != 0;
     }
 
     [[nodiscard]] result<value> parent(std::size_t height, value left, value right) const {
@@ -53,7 +54,8 @@ struct policy {
         return value{(2 * left.payload) + right.payload};
     }
 
-    [[nodiscard]] result<value> empty_at(std::size_t /*unused*/) const {
+    [[nodiscard]] result<value> empty_at(std::size_t& height) const {
+        ++height;
         if (*fail_empty) {
             return error::backend_failure;
         }
@@ -195,8 +197,8 @@ void proofs() {
                error::backend_failure);
 }
 
-// Visit every subset of the eight leaves. The separate oracle assigns coefficient
-// two for every left edge on a path and one for every right edge.
+// Visit every subset of the eight leaves. The separate oracle assigns
+// coefficient two for every left edge on a path and one for every right edge.
 void every_subset() {
     fixture data;
     std::array<trees::sparse_node<value>, 15> slots{};

@@ -38,6 +38,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <ranges>
@@ -216,10 +217,10 @@ boost::system::result<digest> reference(std::span<digest> values, example::torre
     }
     for (std::size_t height = 1; values.size() > 1; ++height) {
         for (std::size_t i = 0; i < values.size(); i += 2) {
-            auto const pair =
-                i + 1 < values.size()
-                    ? policy.parent({.height = height, .offset = i / 2}, values[i], values[i + 1])
-                    : policy.unpaired({.height = height, .offset = i / 2}, values[i]);
+            ht::position const parent{.height = height, .offset = i / 2};
+            auto const pair = i + 1 < values.size()
+                                  ? example::torrent::parent(parent, values[i], values[i + 1])
+                                  : policy.unpaired(parent, values[i]);
             if (!pair) {
                 return pair.error();
             }
@@ -310,6 +311,8 @@ bool proofs(dense const& tree, digest const& root, shape const& info, bool full)
     auto const expected_multiple = multiple;
     auto const single_bytes = sizeof(ht::proof_node<digest>) * single.size();
     auto const multi_bytes = sizeof(ht::proof_node<digest>) * multiple.size();
+    // reduce_subtree reserves a left child slot for each possible height.
+    using left_slots = std::array<std::optional<digest>, std::numeric_limits<std::size_t>::digits>;
     auto const shared = (2 * info.height) - 1 + (info.hashes - (info.nodes - count));
     return bench("BEP52", "make_inclusion", full, count, info.nodes, info.height, 0, sizeof(single),
                  storage, single_bytes, 0, ready,
@@ -324,8 +327,8 @@ bool proofs(dense const& tree, digest const& root, shape const& info, bool full)
                  [&] {
                      return make_multiple() && std::ranges::equal(multiple, expected_multiple);
                  }) &&
-           bench("BEP52", "verify_multi", full, count, info.nodes, info.height, 64 + multi_bytes, 0,
-                 0, multi_bytes, shared, ready, [&] {
+           bench("BEP52", "verify_multi", full, count, info.nodes, info.height, 64 + multi_bytes,
+                 sizeof(left_slots), 0, multi_bytes, shared, ready, [&] {
                      return ht::verify_multiproof(root, targets, leaves, count, multiple, policy) ==
                             true;
                  });
@@ -417,7 +420,7 @@ bool materialized(std::size_t count, digest const& root, bool full) {
 bool hashes(bool full) {
     std::vector<std::uint8_t> block(16384);
     auto const leaf = [&] { return ht::hash_pieces<example::tag_type, 32>({block}); };
-    auto const pair = [] { return example::torrent{}.parent({}, digest{}, digest{}); };
+    auto const pair = [] { return example::torrent::parent({}, digest{}, digest{}); };
     auto const first = leaf();
     auto const second = pair();
     if (!first || !second ||
