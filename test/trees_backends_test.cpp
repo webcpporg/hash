@@ -11,16 +11,20 @@
 
 #include <array>
 #include <cstdint>
+#include <span>
 
 int main() {
     namespace wh = webcpp::hash;
     using tag = wh::digests::sha2_256;
-    std::array<std::uint8_t, 32> left{}, right{};
+    std::array<std::uint8_t, 32> left{};
+    std::array<std::uint8_t, 32> right{};
+    std::span<std::uint8_t const> const blank{};
     for (unsigned i = 0; i < 256; ++i) {
         left[0] = static_cast<std::uint8_t>(i);
         right[31] = static_cast<std::uint8_t>(255 - i);
-        auto first = wh::trees::hash_pieces<tag, 32, wh::backends::hash2>({left, right});
-        auto other = wh::trees::hash_pieces<tag, 32, wh::backends::bearssl>({left, right});
+        auto const first =
+            wh::trees::hash_pieces<tag, 32, wh::backends::hash2>({left, blank, right});
+        auto const other = wh::trees::hash_pieces<tag, 32, wh::backends::bearssl>({left, right});
         BOOST_TEST(first && other && *first == *other);
     }
     return boost::report_errors();

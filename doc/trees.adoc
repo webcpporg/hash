@@ -98,6 +98,9 @@ hashes ordered pairs with SHA-256. The third template argument of
 `hash_pieces` can select an incremental backend available to this build.
 The default for SHA-256 is Boost.Hash2. Check every result before reading
 it. All pieces are borrowed for the duration of one synchronous call.
+An empty span contributes no bytes to SHA-256. The backend still receives
+one update per piece, so a tuple digest such as TupleHash can distinguish
+one empty element from an empty list.
 
 [source,cpp]
 ----
