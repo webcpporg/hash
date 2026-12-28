@@ -368,23 +368,28 @@ void rejection() {
                                           policy)
                    .error() == hash::error::invalid_parameters);
     // UTR-018, UTR-019. Reject a trace for a different history or malformed peak set.
-    auto wrong_history = *changed;
-    ++wrong_history.previous_leaves;
-    auto decreasing = *changed;
-    decreasing.next = {};
-    auto stray_peak = *changed;
-    stray_peak.next.peaks[0] = a;
-    for (auto const& transition : {wrong_history, decreasing, stray_peak}) {
+    // Each transition owns 63 peak slots. Reuse one copy on the wasm debug stack.
+    auto transition = *changed;
+    auto const reject = [&] {
         BOOST_TEST(trees::update_forest_proof(state, left, {}, transition, {}, pending, targets,
                                               proof, policy)
                        .error() == hash::error::invalid_parameters);
-    }
-    auto incomplete = *changed;
-    incomplete.added = {};
+    };
+    ++transition.previous_leaves;
+    reject();
+    transition = *changed;
+    transition.next.leaves = 0;
+    transition.next.peaks[1].reset();
+    reject();
+    transition = *changed;
+    transition.next.peaks[0] = a;
+    reject();
+    transition = *changed;
+    transition.added = {};
     BOOST_TEST(
-        trees::update_forest_proof(state, left, {}, incomplete, {}, pending, targets, proof, policy)
+        trees::update_forest_proof(state, left, {}, transition, {}, pending, targets, proof, policy)
             .error() == hash::error::invalid_parameters);
-    BOOST_TEST(trees::update_forest_proof(state, {}, {}, incomplete, remember, pending, targets,
+    BOOST_TEST(trees::update_forest_proof(state, {}, {}, transition, remember, pending, targets,
                                           proof, policy)
                    .error() == hash::error::invalid_parameters);
     BOOST_TEST(
