@@ -223,6 +223,8 @@ void bounds() {
     BOOST_TEST(trees::update_forest({}, {}, {}, values, {}, policy).error() ==
                hash::error::invalid_output_size);
     ++state.leaves;
+    BOOST_TEST(trees::update_forest(state, {}, {}, {}, {}, policy).error() ==
+               hash::error::input_too_long);
     BOOST_TEST(trees::verify_forest_proof(state, {}, {}, {}, policy).error() ==
                hash::error::invalid_parameters);
     BOOST_TEST(trees::make_forest_proof<digest>(state.leaves, {}, reader{}, {}, {}).error() ==
@@ -365,6 +367,18 @@ void rejection() {
     BOOST_TEST(trees::update_forest_proof(state, invalid, {}, *changed, {}, pending, targets, proof,
                                           policy)
                    .error() == hash::error::invalid_parameters);
+    // UTR-018, UTR-019. Reject a trace for a different history or malformed peak set.
+    auto wrong_history = *changed;
+    ++wrong_history.previous_leaves;
+    auto decreasing = *changed;
+    decreasing.next = {};
+    auto stray_peak = *changed;
+    stray_peak.next.peaks[0] = a;
+    for (auto const& transition : {wrong_history, decreasing, stray_peak}) {
+        BOOST_TEST(trees::update_forest_proof(state, left, {}, transition, {}, pending, targets,
+                                              proof, policy)
+                       .error() == hash::error::invalid_parameters);
+    }
     auto incomplete = *changed;
     incomplete.added = {};
     BOOST_TEST(

@@ -410,7 +410,10 @@ to continue, false to stop or a Boost.System error to abort.
 `find_first_difference` stops at the earliest differing leaf and yields
 an empty optional for equal trees. `copy_changed_nodes` copies changed
 leaf commitments to disjoint candidate storage and rebuilds the affected
-parents. Discard the candidate on failure. Fetching the payloads and
+parents. Each visited source position is read once. When both leaves
+of a two-leaf snapshot change, the copy needs three source lookups.
+If the roots match, it needs one. A failed read or write stops the
+walk. Discard the candidate on failure. Fetching the payloads and
 publishing the new state are the application's responsibility.
 
 [source,cpp]

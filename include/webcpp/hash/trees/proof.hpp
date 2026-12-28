@@ -273,17 +273,15 @@ template <ordered_policy Policy, std::ranges::input_range Range>
 
 namespace detail {
 /** Checks target bounds and uniqueness before hashing. */
-template <class Indices, class Visit>
+template <class Indices>
 [[nodiscard]] boost::system::result<void> targets_valid(Indices const& target_indices,
-                                                        std::size_t leaf_count,
-                                                        Visit check_target) {
+                                                        std::size_t leaf_count) {
     if (target_indices.empty() || !leaf_count) {
         return error::invalid_parameters;
     }
     for (std::size_t first_index = 0; first_index < target_indices.size(); ++first_index) {
         if (!std::in_range<std::size_t>(target_indices[first_index]) ||
-            static_cast<std::size_t>(target_indices[first_index]) >= leaf_count ||
-            !check_target(first_index)) {
+            static_cast<std::size_t>(target_indices[first_index]) >= leaf_count) {
             return error::invalid_parameters;
         }
         for (std::size_t next_index = 0; next_index < first_index; ++next_index) {
@@ -324,8 +322,7 @@ template <class View, class Indices, class Proof>
     if (!tree_view.valid()) {
         return error::invalid_parameters;
     }
-    auto const check_result =
-        detail::targets_valid(target_indices, tree_view.leaf_count(), [](auto) { return true; });
+    auto const check_result = detail::targets_valid(target_indices, tree_view.leaf_count());
     if (!check_result) {
         return check_result.error();
     }
@@ -374,8 +371,7 @@ template <class Indices, class Values, std::ranges::input_range Range, ordered_p
             std::numeric_limits<std::size_t>::digits) {
         return error::invalid_parameters;
     }
-    auto const check_result =
-        detail::targets_valid(target_indices, leaf_count, [](auto) { return true; });
+    auto const check_result = detail::targets_valid(target_indices, leaf_count);
     if (!check_result) {
         return check_result.error();
     }

@@ -910,10 +910,213 @@ static void verification_errors() {
     BOOST_TEST(!t::compare_roots(partial.view(), missing.view()));
     BOOST_TEST(!t::compare_roots(missing.view(), missing.view()));
     BOOST_TEST(!t::find_first_difference(missing.view(), missing.view()));
-    BOOST_TEST(!t::copy_changed_nodes(missing, missing.view(), p));
+    tree other(4);
+    BOOST_TEST(!t::copy_changed_nodes(missing, other.view(), p));
+}
+
+// GEN-013, GEN-020, GEN-022. Invalid coordinates must not start a walk.
+static void invalid_geometry() {
+    auto const limit = (std::numeric_limits<std::size_t>::max)();
+    auto const largest = std::bit_floor(limit);
+    BOOST_TEST(t::storage_size(largest) == limit);
+    BOOST_TEST(t::storage_size(largest + 1).error() == error::invalid_parameters);
+    t::topology const wide(largest);
+    t::position const last{0, largest - 1};
+    for (auto order : {t::layout::inorder, t::layout::breadth_first}) {
+        BOOST_TEST_EQ(wide.index(last, order), limit - 1);
+    }
+    for (auto count : std::array<std::size_t, 3>{0, 3, limit}) {
+        t::topology const shape(count);
+        BOOST_TEST(!t::validate_shape(shape));
+        BOOST_TEST_EQ(shape.height(), 0U);
+        BOOST_TEST(std::ranges::empty(shape.levels()));
+        BOOST_TEST(std::ranges::empty(shape.breadth_first()));
+        BOOST_TEST(std::ranges::empty(shape.preorder()));
+        BOOST_TEST(std::ranges::empty(shape.inorder()));
+        BOOST_TEST(std::ranges::empty(shape.postorder()));
+    }
+
+    t::topology const shape(4);
+    BOOST_TEST(std::ranges::empty(shape.children({0, 1})));
+    for (auto point : {t::position{0, 4}, t::position{1, 2}, t::position{limit, 0}}) {
+        BOOST_TEST(!shape.contains(point));
+        BOOST_TEST(std::ranges::empty(shape.subtree(point)));
+        BOOST_TEST(std::ranges::empty(shape.children(point)));
+        BOOST_TEST(std::ranges::empty(shape.path_steps(point)));
+    }
+    std::array<t::node_slot<number>, 7> slots{};
+    using view = t::hash_tree_view<number>;
+    view const full(shape, slots);
+    BOOST_TEST(full.valid() && full.leaf_count() == 4);
+    for (auto invalid : {view(shape, slots, t::layout::inorder, 2),
+                         view(shape, slots, t::layout::breadth_first, 5),
+                         view(shape, std::span(slots).first(6))}) {
+        BOOST_TEST(!invalid.valid());
+        BOOST_TEST(std::ranges::empty(invalid.leaves()));
+        BOOST_TEST(!invalid.contains({0, 0}));
+        BOOST_TEST(invalid.root().error() == error::invalid_parameters);
+    }
+}
+
+// GEN-017, GEN-041. The last branch of a five-leaf tree has just one real leaf.
+static void partial_branch() {
+    arithmetic policy;
+    for (auto order : {t::layout::inorder, t::layout::breadth_first}) {
+        t::basic_hash_tree<number, std::array<t::node_slot<number>, 15>> snapshot(8, {}, order, 5);
+        for (number i = 0; i < 5; ++i) {
+            BOOST_TEST(t::update_leaf(snapshot, i, i + 1, policy));
+        }
+        auto const expected = (33U * 31 + 97) * 31 + 5;
+        BOOST_TEST(t::recompute_dirty(snapshot, policy) == expected);
+        snapshot.invalidate_path({0, 5});
+        BOOST_TEST(snapshot.root() == expected);
+        BOOST_TEST(snapshot.recompute({0, 5}, policy).error() == error::invalid_parameters);
+        BOOST_TEST(snapshot.invalidate_subtree({2, 1}));
+        BOOST_TEST_EQ(std::ranges::distance(snapshot.dirty_nodes()), 3);
+        BOOST_TEST(t::recompute_dirty(snapshot, policy) == expected);
+        BOOST_TEST(snapshot.prune({2, 1}));
+        BOOST_TEST_EQ(snapshot.size(), 9U);
+        BOOST_TEST(!snapshot.view().at({0, 4}));
+        BOOST_TEST(snapshot.view().at({2, 1}) == 5U);
+        BOOST_TEST(snapshot.root() == expected);
+    }
+}
+
+// GEN-030, GEN-031. Misses do not evict or release reserved slots.
+static void cache_reservations() {
+    t::basic_hash_cache<number, 1> store;
+    BOOST_TEST(store.insert_or_assign(1, {}, 7));
+    store.invalidate(2, {});
+    store.erase(1, {0, 1});
+    auto const* retained = store.find(1, {});
+    BOOST_TEST(retained && *retained == 7);
+    store.invalidate(1, {});
+    store.invalidate(1, {});
+    BOOST_TEST_EQ(store.size(), 1U);
+    BOOST_TEST(!store.find(1, {}));
+    BOOST_TEST(store.insert_or_assign(2, {}, 8).error() == error::invalid_output_size);
+    BOOST_TEST(store.insert_or_assign(1, {}, 9));
+    auto const* refreshed = store.find(1, {});
+    BOOST_TEST(refreshed && *refreshed == 9);
+    store.erase(1, {});
+    store.erase(1, {});
+    BOOST_TEST(store.empty());
+    BOOST_TEST(store.insert_or_assign(2, {}, 8));
+}
+
+// GEN-022, GEN-039, BT2-018. Reject impossible extents before reading a witness.
+static void proof_bounds() {
+    arithmetic policy;
+    t::basic_proof<number, 3> path;
+    std::array const values{1U, 2U};
+    tree snapshot(4);
+    tree malformed(3);
+    auto const limit = (std::numeric_limits<std::size_t>::max)();
+    auto const width = std::size_t{std::numeric_limits<std::size_t>::digits};
+    BOOST_TEST(t::make_range_proof(malformed.view(), 0, 0, 2, path).error() ==
+               error::invalid_parameters);
+    for (auto height : std::array<std::size_t, 4>{2, 3, width, limit}) {
+        BOOST_TEST(t::make_range_proof(snapshot.view(), height, 0, 2, path).error() ==
+                   error::invalid_parameters);
+        BOOST_TEST(t::verify_range_proof(0, height, 0, 4, values, path.view(), policy).error() ==
+                   error::invalid_parameters);
+    }
+    for (auto start : std::array<std::size_t, 3>{1, 4, limit - 1}) {
+        BOOST_TEST(t::make_range_proof(snapshot.view(), 0, start, 2, path).error() ==
+                   error::invalid_parameters);
+        BOOST_TEST(t::verify_range_proof(0, 0, start, 4, values, path.view(), policy).error() ==
+                   error::invalid_parameters);
+    }
+    for (auto count : std::array<std::size_t, 3>{0, std::bit_floor(limit) + 1, limit}) {
+        BOOST_TEST(
+            t::verify_multiproof(0, std::array{0U}, std::array{1U}, count, path.view(), policy)
+                .error() == error::invalid_parameters);
+    }
+    for (auto target : {-1, 4}) {
+        BOOST_TEST(t::make_multiproof(snapshot.view(), std::array{target}, path).error() ==
+                   error::invalid_parameters);
+        BOOST_TEST(
+            t::verify_multiproof(0, std::array{target}, std::array{1U}, 4, path.view(), policy)
+                .error() == error::invalid_parameters);
+    }
+    BOOST_TEST_EQ(policy.calls, 0);
+}
+
+namespace {
+struct limited_destination : tree {
+    unsigned writes = 0;
+    unsigned reject = 0;
+
+    result<void> replace(t::position point, number value) {
+        if (++writes == reject) {
+            return error::invalid_output_size;
+        }
+        return tree::replace(point, value);
+    }
+};
+}  // namespace
+
+// GEN-035, GEN-048. One source lookup per position, including changed leaves.
+static void snapshot_reads() {
+    arithmetic policy;
+    tree original(2);
+    tree newer(2);
+    BOOST_TEST(original.replace({0, 0}, 1U));
+    BOOST_TEST(original.replace({0, 1}, 2U));
+    BOOST_TEST(newer.replace({0, 0}, 3U));
+    BOOST_TEST(newer.replace({0, 1}, 4U));
+    BOOST_TEST(t::recompute_dirty(original, policy) == 33U);
+    BOOST_TEST(t::recompute_dirty(newer, policy) == 97U);
+    for (unsigned failure : {1U, 2U, 3U, 0U}) {
+        unsigned reads = 0;
+        limited_destination candidate{original};
+        policy.calls = 0;
+        auto const copied =
+            t::copy_changed_nodes(candidate, failing_store{newer.view(), reads, failure}, policy);
+        if (failure) {
+            BOOST_TEST(copied.error() == error::backend_failure);
+            BOOST_TEST_EQ(reads, failure);
+            BOOST_TEST_EQ(candidate.writes, failure == 3 ? 1U : 0U);
+            BOOST_TEST_EQ(policy.calls, 0);
+            if (failure == 3) {
+                BOOST_TEST(!candidate.root());
+            }
+        } else {
+            BOOST_TEST(copied == 97U);
+            BOOST_TEST_EQ(reads, 3U);
+            BOOST_TEST_EQ(candidate.writes, 2U);
+            BOOST_TEST_EQ(policy.calls, 1);
+            reads = 0;
+            BOOST_TEST(t::copy_changed_nodes(candidate, failing_store{newer.view(), reads, 0},
+                                             policy) == 97U);
+            BOOST_TEST_EQ(reads, 1U);
+            BOOST_TEST_EQ(candidate.writes, 2U);
+            BOOST_TEST_EQ(policy.calls, 1);
+        }
+    }
+    for (unsigned failure : {1U, 2U}) {
+        unsigned reads = 0;
+        limited_destination candidate{original, 0, failure};
+        policy.calls = 0;
+        auto const copied =
+            t::copy_changed_nodes(candidate, failing_store{newer.view(), reads, 0}, policy);
+        BOOST_TEST(copied.error() == error::invalid_output_size);
+        BOOST_TEST_EQ(candidate.writes, failure);
+        BOOST_TEST_EQ(reads, 1U + failure);
+        BOOST_TEST_EQ(policy.calls, 0);
+        if (failure == 2) {
+            BOOST_TEST(!candidate.root());
+        }
+    }
+    BOOST_TEST(original.root() == 33U && newer.root() == 97U);
 }
 
 int main() {
+    invalid_geometry();
+    partial_branch();
+    cache_reservations();
+    proof_bounds();
+    snapshot_reads();
     cache_borrows();
     read_only_carry();
     storage_failures();

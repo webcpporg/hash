@@ -425,16 +425,11 @@ template <class View, ordered_policy Policy>
     return *root_value == *stored_root;
 }
 
-/** Compares commitments in the same policy and context.
- @tparam Left First readable tree.
- @tparam Right Second readable tree.
- @param first_tree First snapshot.
- @param second_tree Second snapshot.
- @param node_position Matching coordinate.
- @return Commitment equality or an error. */
-template <class Left, class Right>
-[[nodiscard]] boost::system::result<bool> equal_subtrees(Left first_tree, Right second_tree,
-                                                         position node_position) {
+namespace detail {
+/** Compares once and lends the source value to the mismatch handler. */
+template <class Left, class Right, class Visitor>
+[[nodiscard]] boost::system::result<bool> compare_at(Left& first_tree, Right& second_tree,
+                                                     position node_position, Visitor&& on_change) {
     if (first_tree.leaf_count() != second_tree.leaf_count()) {
         return error::invalid_parameters;
     }
@@ -446,7 +441,26 @@ template <class Left, class Right>
     if (!second_value) {
         return second_value.error();
     }
-    return *first_value == *second_value;
+    if (*first_value == *second_value) {
+        return true;
+    }
+    return std::forward<Visitor>(on_change)(node_position, *second_value);
+}
+}  // namespace detail
+
+/** Compares commitments in the same policy and context.
+ @tparam Left First readable tree.
+ @tparam Right Second readable tree.
+ @param first_tree First snapshot.
+ @param second_tree Second snapshot.
+ @param node_position Matching coordinate.
+ @return Commitment equality or an error. */
+template <class Left, class Right>
+[[nodiscard]] boost::system::result<bool> equal_subtrees(Left first_tree, Right second_tree,
+                                                         position node_position) {
+    return detail::compare_at(
+        first_tree, second_tree, node_position,
+        [](position /*node_position*/, auto const& /*node_value*/) { return false; });
 }
 
 /** Compares two compatible snapshots.
@@ -460,26 +474,20 @@ template <class Left, class Right>
     return equal_subtrees(first_tree, second_tree, first_tree.shape().root());
 }
 
-/** Skips equal subtrees and visits changed leaves in order.
- @tparam Left First readable tree.
- @tparam Right Second readable tree.
- @tparam Visitor Receives a position and returns result<bool> to continue.
- @param first_tree First snapshot.
- @param second_tree Second snapshot under the same policy.
- @param leaf_visitor Receives each differing leaf.
- @return True for a full walk, false for early stop, or an error. */
+namespace detail {
+/** Visits changed leaves with both the position and the value already read. */
 template <class Left, class Right, class Visitor>
-[[nodiscard]] boost::system::result<bool> diff(Left first_tree, Right second_tree,
-                                               Visitor leaf_visitor) {
+[[nodiscard]] boost::system::result<bool> visit_changes(Left& first_tree, Right& second_tree,
+                                                        Visitor leaf_visitor) {
     topology const tree_shape = first_tree.shape();
     auto const visit_node = [&](auto const& self_call,
                                 position node_position) -> boost::system::result<bool> {
-        auto same_value = equal_subtrees(first_tree, second_tree, node_position);
+        if (!node_position.height) {
+            return compare_at(first_tree, second_tree, node_position, leaf_visitor);
+        }
+        auto const same_value = equal_subtrees(first_tree, second_tree, node_position);
         if (!same_value || *same_value) {
             return same_value;
-        }
-        if (!node_position.height) {
-            return leaf_visitor(node_position);
         }
         for (auto const child_node : tree_shape.children(node_position)) {
             if (!first_tree.contains(child_node)) {
@@ -493,6 +501,24 @@ template <class Left, class Right, class Visitor>
         return true;
     };
     return visit_node(visit_node, tree_shape.root());
+}
+}  // namespace detail
+
+/** Skips equal subtrees and visits changed leaves in order.
+ @tparam Left First readable tree.
+ @tparam Right Second readable tree.
+ @tparam Visitor Receives a position and returns result<bool> to continue.
+ @param first_tree First snapshot.
+ @param second_tree Second snapshot under the same policy.
+ @param leaf_visitor Receives each differing leaf.
+ @return True for a full walk, false for early stop, or an error. */
+template <class Left, class Right, class Visitor>
+[[nodiscard]] boost::system::result<bool> diff(Left first_tree, Right second_tree,
+                                               Visitor leaf_visitor) {
+    return detail::visit_changes(first_tree, second_tree,
+                                 [&](position leaf_position, auto const& /*leaf_value*/) {
+                                     return leaf_visitor(leaf_position);
+                                 });
 }
 
 /** Locates the earliest difference.
@@ -517,6 +543,9 @@ template <class Left, class Right>
 }
 
 /** Copies changed leaves and rebuilds their common ancestors.
+
+    Reads each visited source position once. On a read or write error,
+    discard the candidate. Earlier leaf writes may have invalidated its root.
  @tparam Tree Writable destination.
  @tparam View Disjoint source.
  @tparam Policy Same policy on both stores.
@@ -528,13 +557,11 @@ template <class Tree, class View, ordered_policy Policy>
 [[nodiscard]] boost::system::result<commitment_t<Policy>> copy_changed_nodes(Tree& tree_store,
                                                                              View other_view,
                                                                              Policy& tree_policy) {
-    auto const walk_result = diff(
-        tree_store.view(), other_view, [&](position node_position) -> boost::system::result<bool> {
-            auto source_value = other_view.at(node_position);
-            if (!source_value) {
-                return source_value.error();
-            }
-            auto const copied_node = tree_store.replace(node_position, *source_value);
+    auto target_view = tree_store.view();
+    auto const walk_result = detail::visit_changes(
+        target_view, other_view,
+        [&](position node_position, auto const& source_value) -> boost::system::result<bool> {
+            auto const copied_node = tree_store.replace(node_position, source_value);
             if (!copied_node) {
                 return copied_node.error();
             }
