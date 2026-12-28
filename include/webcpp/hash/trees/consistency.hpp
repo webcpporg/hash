@@ -47,27 +47,14 @@ template <class Values, class Proof, append_only_policy Policy>
     }
     // An intersecting subtree begins below the log extent. Descend only
     // into occupied children, so no index exceeds the last real leaf.
-    auto subtree_hash = [&](auto const& self_call,
-                            position node_position) -> boost::system::result<commitment_t<Policy>> {
-        if (node_position.height == 0) {
-            return leaf_values[node_position.offset];
-        }
-        auto left_value = self_call(self_call, detail::down(node_position, 0));
-        if (!left_value) {
-            return left_value.error();
-        }
-        auto const right_child = detail::down(node_position, 1);
-        if (right_child.offset > ((leaf_values.size() - 1) >> right_child.height)) {
-            return *left_value;
-        }
-        auto right_value = self_call(self_call, right_child);
-        if (!right_value) {
-            return right_value.error();
-        }
-        return tree_policy.parent(node_position, *left_value, *right_value);
-    };
     auto const emit_node = [&](position node_position) -> boost::system::result<void> {
-        auto node_value = subtree_hash(subtree_hash, node_position);
+        auto const read_leaf =
+            [&](position leaf_position) -> boost::system::result<commitment_t<Policy>> {
+            return leaf_values[leaf_position.offset];
+        };
+        auto node_value = detail::reduce_subtree(
+            node_position, leaf_values.size() - 1, tree_policy,
+            [](position /*node_address*/) { return false; }, read_leaf);
         if (!node_value) {
             return node_value.error();
         }
@@ -142,7 +129,7 @@ template <std::ranges::input_range Range, append_only_policy Policy>
         return error::invalid_parameters;
     }
     auto proof_iter = std::ranges::begin(proof_range);
-    auto proof_end = std::ranges::end(proof_range);
+    auto const proof_end = std::ranges::end(proof_range);
     if (prefix_size == 0 || prefix_size == leaf_count) {
         if (proof_iter != proof_end) {
             return error::invalid_parameters;

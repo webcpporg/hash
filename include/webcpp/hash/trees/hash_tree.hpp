@@ -144,7 +144,7 @@ public:
     @param node_storage Preallocated slots, moved into this object.
     @param slot_order Layout for this lifetime.
     @param logical_count Number of real leaves, zero for full. */
-    explicit basic_hash_tree(std::size_t leaf_capacity, Storage node_storage = {},
+    explicit basic_hash_tree(std::size_t leaf_capacity, Storage node_storage = Storage(),
                              layout slot_order = layout::breadth_first,
                              std::size_t logical_count = 0)
         : shape_(leaf_capacity),
@@ -274,6 +274,27 @@ public:
         return {};
     }
 
+private:
+    /** Combines children already visited by the postorder cursor. */
+    template <ordered_policy Policy>
+    [[nodiscard]] boost::system::result<Commitment> combine_children(position node_position,
+                                                                     Policy& tree_policy) const {
+        auto const left_value = view().at(detail::down(node_position, 0));
+        if (!left_value) {
+            return left_value.error();
+        }
+        auto const right_position = detail::down(node_position, 1);
+        if (!view().contains(right_position)) {
+            return tree_policy.unpaired(node_position, *left_value);
+        }
+        auto const right_value = view().at(right_position);
+        if (!right_value) {
+            return right_value.error();
+        }
+        return tree_policy.parent(node_position, *left_value, *right_value);
+    }
+
+public:
     /** Rebuilds the dirty part in postorder.
 
         Clean descendants are skipped.
@@ -287,32 +308,31 @@ public:
         if (!view().contains(node_position)) {
             return error::invalid_parameters;
         }
-        auto& stored_value = slots_[shape_.index(node_position, order_)];
-        if (!stored_value.dirty || !node_position.height) {
-            return view().at(node_position);
-        }
-        // Every descent reduces height, bounded by the bit width of size_t.
-        auto left_result = recompute(detail::down(node_position, 0), tree_policy);
-        if (!left_result) {
-            return left_result.error();
-        }
-        auto right_position = detail::down(node_position, 1);
-        auto const combine_node = [&] -> boost::system::result<Commitment> {
-            if (!view().contains(right_position)) {
-                return tree_policy.unpaired(node_position, *left_result);
-            }
-            auto right_result = recompute(right_position, tree_policy);
-            if (!right_result) {
-                return right_result.error();
-            }
-            return tree_policy.parent(node_position, *left_result, *right_result);
+        detail::walk_iterator tree_cursor{
+            .root_position = node_position,
+            .current_position = node_position,
         };
-        auto parent_value = combine_node();
-        if (!parent_value) {
-            return parent_value.error();
+        for (; tree_cursor.visit_stage != 3; tree_cursor.advance()) {
+            auto const current_node = *tree_cursor;
+            if (!view().contains(current_node)) {
+                tree_cursor.skip_descendants();
+                continue;
+            }
+            auto& stored_value = slots_[shape_.index(current_node, order_)];
+            if (tree_cursor.visit_stage == 0 && (!stored_value.dirty || !current_node.height)) {
+                if (stored_value.dirty || !stored_value.value) {
+                    return error::invalid_parameters;
+                }
+                tree_cursor.skip_descendants();
+            } else if (tree_cursor.visit_stage == 2) {
+                auto parent_value = combine_children(current_node, tree_policy);
+                if (!parent_value) {
+                    return parent_value.error();
+                }
+                stored_value = {std::move(*parent_value), false};
+            }
         }
-        stored_value = {*parent_value, false};
-        return parent_value;
+        return view().at(node_position);
     }
 };
 
@@ -480,27 +500,29 @@ template <class Left, class Right, class Visitor>
 [[nodiscard]] boost::system::result<bool> visit_changes(Left& first_tree, Right& second_tree,
                                                         Visitor leaf_visitor) {
     topology const tree_shape = first_tree.shape();
-    auto const visit_node = [&](auto const& self_call,
-                                position node_position) -> boost::system::result<bool> {
+    auto const tree_walk = walk(tree_shape.root(), 0, true);
+    for (auto node_iter = tree_walk.begin(); node_iter != tree_walk.end(); ++node_iter) {
+        auto const node_position = *node_iter;
+        if (node_position != tree_shape.root() && !first_tree.contains(node_position)) {
+            node_iter.skip_descendants();
+            continue;
+        }
         if (!node_position.height) {
-            return compare_at(first_tree, second_tree, node_position, leaf_visitor);
-        }
-        auto const same_value = equal_subtrees(first_tree, second_tree, node_position);
-        if (!same_value || *same_value) {
-            return same_value;
-        }
-        for (auto const child_node : tree_shape.children(node_position)) {
-            if (!first_tree.contains(child_node)) {
-                continue;
-            }
-            auto next_step = self_call(self_call, child_node);
+            auto const next_step = compare_at(first_tree, second_tree, node_position, leaf_visitor);
             if (!next_step || !*next_step) {
                 return next_step;
             }
+            continue;
         }
-        return true;
-    };
-    return visit_node(visit_node, tree_shape.root());
+        auto const same_value = equal_subtrees(first_tree, second_tree, node_position);
+        if (!same_value) {
+            return same_value.error();
+        }
+        if (*same_value) {
+            node_iter.skip_descendants();
+        }
+    }
+    return true;
 }
 }  // namespace detail
 

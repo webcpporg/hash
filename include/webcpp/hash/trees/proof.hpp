@@ -76,14 +76,14 @@ public:
     [[nodiscard]] constexpr auto begin() const& { return view().begin(); }
 
     /** Prevents a dangling borrow from a temporary. */
-    auto begin() const&& = delete;
+    [[nodiscard]] auto begin() const&& = delete;
 
     /** Ends iteration.
     @return Iterator one past the last witness. */
     [[nodiscard]] constexpr auto end() const& { return view().end(); }
 
     /** Prevents a dangling borrow from a temporary. */
-    auto end() const&& = delete;
+    [[nodiscard]] auto end() const&& = delete;
 
     /** Counts witnesses.
     @return Number of used slots. */
@@ -171,7 +171,7 @@ template <class Policy, class Range>
         return error::invalid_parameters;
     }
     auto proof_iter = std::ranges::begin(proof_range);
-    auto proof_end = std::ranges::end(proof_range);
+    auto const proof_end = std::ranges::end(proof_range);
     while (row_size > 1) {
         auto sibling_position =
             position{.height = node_position.height, .offset = node_position.offset ^ 1U};
@@ -304,6 +304,46 @@ std::size_t target_at(Indices const& target_indices, position node_position) {
     }
     return target_indices.size();
 }
+
+/** Reduces a nonempty ordered subtree. Stop at a leaf or a supplied witness.
+    A descent never passes height zero. Only left children with a real right
+    sibling occupy a slot, indexed by the child height. */
+template <ordered_policy Policy, class Terminal, class Read>
+[[nodiscard]] boost::system::result<commitment_t<Policy>> reduce_subtree(position root_position,
+                                                                         std::size_t last_leaf,
+                                                                         Policy& tree_policy,
+                                                                         Terminal is_terminal,
+                                                                         Read read_value) {
+    std::array<std::optional<commitment_t<Policy>>, std::numeric_limits<std::size_t>::digits>
+        left_values{};
+    auto current_node = root_position;
+    for (;;) {
+        while (current_node.height && !is_terminal(current_node)) {
+            current_node = down(current_node, 0);
+        }
+        auto current_value = read_value(current_node);
+        while (current_value && current_node != root_position) {
+            auto& left_slot = left_values[current_node.height];
+            if (current_node.offset % 2 != 0) {
+                if (!left_slot) {
+                    return error::invalid_state;
+                }
+                current_value = tree_policy.parent(up(current_node), *left_slot, *current_value);
+                left_slot.reset();
+            } else if (current_node.offset < (last_leaf >> current_node.height)) {
+                left_slot.emplace(std::move(*current_value));
+                ++current_node.offset;
+                break;
+            } else {
+                current_value = tree_policy.unpaired(up(current_node), *current_value);
+            }
+            current_node = up(current_node);
+        }
+        if (!current_value || current_node == root_position) {
+            return current_value;
+        }
+    }
+}
 }  // namespace detail
 
 /** Collects maximal target-free subtrees in left-to-right depth-first order.
@@ -327,27 +367,27 @@ template <class View, class Indices, class Proof>
         return check_result.error();
     }
     topology const tree_shape = tree_view.shape();
-    auto const visit_node = [&](auto const& self_call,
-                                position node_position) -> boost::system::result<void> {
-        if (detail::target_at(target_indices, node_position) == target_indices.size()) {
-            auto node_value = tree_view.at(node_position);
-            if (!node_value) {
-                return node_value.error();
-            }
-            return proof_output.push({node_position, *node_value});
+    auto const tree_walk = tree_shape.preorder();
+    for (auto node_iter = tree_walk.begin(); node_iter != tree_walk.end(); ++node_iter) {
+        auto const node_position = *node_iter;
+        if (!tree_view.contains(node_position)) {
+            node_iter.skip_descendants();
+            continue;
         }
-        for (auto const child_node : tree_shape.children(node_position)) {
-            if (!tree_view.contains(child_node)) {
-                continue;
-            }
-            auto const next_step = self_call(self_call, child_node);
-            if (!next_step) {
-                return next_step.error();
-            }
+        if (detail::target_at(target_indices, node_position) != target_indices.size()) {
+            continue;
         }
-        return {};
-    };
-    return visit_node(visit_node, tree_shape.root());
+        auto const node_value = tree_view.at(node_position);
+        if (!node_value) {
+            return node_value.error();
+        }
+        auto const emitted_node = proof_output.push({node_position, *node_value});
+        if (!emitted_node) {
+            return emitted_node.error();
+        }
+        node_iter.skip_descendants();
+    }
+    return {};
 }
 
 /** Checks every requested commitment using exactly one canonical witness set.
@@ -376,34 +416,24 @@ template <class Indices, class Values, std::ranges::input_range Range, ordered_p
         return check_result.error();
     }
     auto proof_iter = std::ranges::begin(proof_range);
-    auto proof_end = std::ranges::end(proof_range);
-    auto const visit_node =
-        [&](auto const& self_call,
-            position node_position) -> boost::system::result<commitment_t<Policy>> {
+    auto const proof_end = std::ranges::end(proof_range);
+    auto const terminal_node = [&](position node_position) {
+        return detail::target_at(target_indices, node_position) == target_indices.size();
+    };
+    auto const read_node =
+        [&](position node_position) -> boost::system::result<commitment_t<Policy>> {
         auto const target_index = detail::target_at(target_indices, node_position);
         if (target_index == target_indices.size()) {
             return detail::read_witness<commitment_t<Policy>>(proof_iter, proof_end, node_position);
         }
-        if (!node_position.height) {
-            return target_values[target_index];
-        }
-        auto left_value = self_call(self_call, detail::down(node_position, 0));
-        if (!left_value) {
-            return left_value.error();
-        }
-        auto const right_position = detail::down(node_position, 1);
-        if (right_position.offset > ((leaf_count - 1) >> right_position.height)) {
-            return tree_policy.unpaired(node_position, *left_value);
-        }
-        auto right_value = self_call(self_call, right_position);
-        if (!right_value) {
-            return right_value.error();
-        }
-        return tree_policy.parent(node_position, *left_value, *right_value);
+        return target_values[target_index];
     };
-    auto computed_root = visit_node(
-        visit_node,
-        position{.height = static_cast<std::size_t>(std::bit_width(leaf_count - 1)), .offset = 0});
+    position const root_position{
+        .height = static_cast<std::size_t>(std::bit_width(leaf_count - 1)),
+        .offset = 0,
+    };
+    auto computed_root = detail::reduce_subtree(root_position, leaf_count - 1, tree_policy,
+                                                terminal_node, read_node);
     if (!computed_root) {
         return computed_root.error();
     }
@@ -572,35 +602,22 @@ template <class Values, std::ranges::input_range Range, ordered_policy Policy>
         !detail::valid_range(leaf_count >> base_height, start_index, base_values.size())) {
         return error::invalid_parameters;
     }
-    auto const reduce_range =
-        [&](auto const& self_call, std::size_t first_index,
-            std::size_t range_length) -> boost::system::result<commitment_t<Policy>> {
-        if (range_length == 1) {
-            return base_values[first_index - start_index];
-        }
-        auto left_value = self_call(self_call, first_index, range_length / 2);
-        if (!left_value) {
-            return left_value.error();
-        }
-        auto right_value = self_call(self_call, first_index + (range_length / 2), range_length / 2);
-        if (!right_value) {
-            return right_value.error();
-        }
-        return tree_policy.parent(
-            position{
-                .height = base_height + static_cast<std::size_t>(std::countr_zero(range_length)),
-                .offset = first_index / range_length,
-            },
-            *left_value, *right_value);
+    position const start_node{
+        .height = base_height + std::size_t(std::countr_zero(base_values.size())),
+        .offset = start_index / base_values.size(),
     };
-    auto subtree_value = reduce_range(reduce_range, start_index, base_values.size());
+    auto const base_node = [base_height](position node_position) {
+        return node_position.height == base_height;
+    };
+    auto const read_node =
+        [&](position node_position) -> boost::system::result<commitment_t<Policy>> {
+        return base_values[node_position.offset - start_index];
+    };
+    auto subtree_value =
+        detail::reduce_subtree(start_node, leaf_count - 1, tree_policy, base_node, read_node);
     if (!subtree_value) {
         return subtree_value.error();
     }
-    position const start_node{
-        base_height + std::size_t(std::countr_zero(base_values.size())),
-        start_index / base_values.size(),
-    };
     return detail::verify_path(root_value, *subtree_value, start_node,
                                leaf_count >> start_node.height, proof_range, tree_policy);
 }

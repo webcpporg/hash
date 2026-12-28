@@ -84,7 +84,7 @@ void cache_storage() {
     auto const first = cache.insert_or_assign(1, address, digest{1});
     auto const full = cache.insert_or_assign(2, address, digest{2});
     auto const* saved = cache.find(1, address);
-    auto const hit = saved && *saved == digest{1} && !cache.find(2, address);
+    auto const hit = saved != nullptr && *saved == digest{1} && cache.find(2, address) == nullptr;
     cache.invalidate(1, address);
     auto const stale = cache.find(1, address) != nullptr;
     cache.erase(1, address);

@@ -92,19 +92,18 @@ struct walk_iterator {
                 current_position = down(current_position, visit_stage);
                 visit_stage = 0;
             } else {
-                {
-                    ++visit_stage;
-                }
+                ++visit_stage;
             }
         } else if (current_position == root_position) {
-            {
-                visit_stage = 3;
-            }
+            visit_stage = 3;
         } else {
             visit_stage = 1 + (current_position.offset % 2);
             current_position = up(current_position);
         }
     }
+
+    /** On entry, finish the current subtree without visiting its children. */
+    constexpr void skip_descendants() { visit_stage = 2; }
 
     /** Moves to the next selected stage. */
     constexpr walk_iterator& operator++() {

@@ -4,12 +4,18 @@
 // accompanying file LICENSE_1_0.txt or copy at
 // https://www.boost.org/LICENSE_1_0.txt)
 
-#include <array>
-#include <boost/core/lightweight_test.hpp>
 #include <webcpp/hash/trees/concepts.hpp>
 #include <webcpp/hash/trees/consistency.hpp>
 #include <webcpp/hash/trees/frontier.hpp>
 #include <webcpp/hash/trees/proof.hpp>
+
+#include <boost/core/lightweight_test.hpp>
+#include <boost/system/result.hpp>
+
+#include <array>
+#include <concepts>
+
+namespace {
 
 namespace t = webcpp::hash::trees;
 using boost::system::result;
@@ -19,16 +25,18 @@ struct parent_only {
     result<int> parent(t::position, int, int);
 };
 
-struct log_policy : parent_only {
+template <class ParentResult>
+struct log_profile {
+    using commitment_type = int;
+    ParentResult parent(t::position, int, int);
     static constexpr bool append_only = true;
     result<int> leaf(t::position, int);
     result<int> unpaired(t::position, int);
     result<int> empty_root();
 };
 
-struct wrong : log_policy {
-    int parent(t::position, int, int);
-};
+using log_policy = log_profile<result<int>>;
+using wrong = log_profile<int>;
 
 struct mutable_policy : log_policy {
     static constexpr bool append_only = false;
@@ -63,6 +71,8 @@ static_assert(t::append_only_policy<log_policy> && !t::append_only_policy<parent
 static_assert(t::leaf_hasher<log_policy, t::position, int> &&
               !t::leaf_hasher<parent_only, t::position, int>);
 static_assert(std::same_as<t::commitment_t<log_policy>, int>);
+
+}  // namespace
 
 int main() {
     return boost::report_errors();

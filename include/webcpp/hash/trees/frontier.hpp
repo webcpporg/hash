@@ -141,15 +141,26 @@ public:
             return tree_policy.empty_root();
         }
         std::size_t current_row = std::countr_zero(count_);
-        Commitment right_value = *peaks_[current_row];
+        auto const& first_peak = peaks_[current_row];
+        if (!first_peak) {
+            return error::invalid_state;
+        }
+        Commitment right_value = *first_peak;
         auto right_index = count_ >> current_row;
         --right_index;
         while (right_index != 0) {
             position const parent_position{.height = current_row + 1, .offset = right_index / 2};
-            auto next_value =
-                (right_index & 1U)
-                    ? tree_policy.parent(parent_position, *peaks_[current_row], right_value)
-                    : tree_policy.unpaired(parent_position, right_value);
+            auto const& left_peak = peaks_[current_row];
+            auto const combine_row = [&] -> boost::system::result<Commitment> {
+                if ((right_index & 1U) == 0) {
+                    return tree_policy.unpaired(parent_position, right_value);
+                }
+                if (!left_peak) {
+                    return error::invalid_state;
+                }
+                return tree_policy.parent(parent_position, *left_peak, right_value);
+            };
+            auto next_value = combine_row();
             if (!next_value) {
                 return next_value.error();
             }
@@ -176,6 +187,25 @@ template <class Commitment, std::size_t Levels>
     return true;
 }
 
+namespace detail {
+/** Consumes the cursor once. Project and append before advancing a proxy input. */
+template <class Workspace, class Iterator, class Sentinel, class Policy, class Projection>
+[[nodiscard]] boost::system::result<void> append_sequence(Workspace& work_space,
+                                                          Iterator& input_first,
+                                                          Sentinel const& input_last,
+                                                          Policy& tree_policy,
+                                                          Projection& leaf_projection) {
+    for (; input_first != input_last; ++input_first) {
+        auto const step_result =
+            work_space.append(std::invoke(leaf_projection, *input_first), tree_policy);
+        if (!step_result) {
+            return step_result.error();
+        }
+    }
+    return {};
+}
+}  // namespace detail
+
 /** Appends a single-pass sequence, keeping the successful prefix on failure.
     @tparam Workspace Carry storage.
     @tparam Range Input sequence.
@@ -195,15 +225,9 @@ template <class Workspace, std::ranges::input_range Range, class Policy,
 [[nodiscard]] boost::system::result<void> append_range(Workspace& work_space, Range&& leaf_range,
                                                        Policy& tree_policy,
                                                        Projection leaf_projection = {}) {
-    for (auto&& leaf_value : leaf_range) {
-        auto const step_result = work_space.append(
-            std::invoke(leaf_projection, std::forward<decltype(leaf_value)>(leaf_value)),
-            tree_policy);
-        if (!step_result) {
-            return step_result.error();
-        }
-    }
-    return {};
+    auto input_first = std::ranges::begin(leaf_range);
+    return detail::append_sequence(work_space, input_first, std::ranges::end(leaf_range),
+                                   tree_policy, leaf_projection);
 }
 
 /** Rebuilds a forest.
@@ -274,10 +298,15 @@ template <std::input_iterator Iterator, std::sentinel_for<Iterator> Sentinel, or
     requires leaf_hasher<Policy, position,
                          std::invoke_result_t<Projection&, std::iter_reference_t<Iterator>>>
 [[nodiscard]] boost::system::result<commitment_t<Policy>> compute_root(
-    Iterator input_first, Sentinel input_last, Policy& tree_policy, Workspace& work_space,
+    Iterator input_first, Sentinel const& input_last, Policy& tree_policy, Workspace& work_space,
     Projection leaf_projection = {}) {
-    return compute_root(std::ranges::subrange(std::move(input_first), input_last), tree_policy,
-                        work_space, std::move(leaf_projection));
+    work_space.clear();
+    auto const build_result =
+        detail::append_sequence(work_space, input_first, input_last, tree_policy, leaf_projection);
+    if (!build_result) {
+        return build_result.error();
+    }
+    return work_space.root(tree_policy);
 }
 }  // namespace webcpp::hash::trees
 #endif

@@ -595,10 +595,19 @@ void blanks() {
 void parent_metadata() {
     // MLS-013, MLS-018, MLS-019. Test payload bytes stand for previously checked nodes.
     tree group{.nodes = std::vector<node>(7), .suite = 1};
-    group.nodes[3] = {.leaf = {}, .public_key = {0x12, 0x34}, .parent_hash = {}, .unmerged = {2}};
+    group.nodes[3] = {
+        .leaf = {},
+        .public_key = {0x12, 0x34},
+        .parent_hash = {},
+        .unmerged = {2},
+    };
     group.nodes[4].leaf = {0x44};
     group.nodes[5] = {
-        .leaf = {}, .public_key = {0xaa, 0xbb}, .parent_hash = {0xcc}, .unmerged = {2}};
+        .leaf = {},
+        .public_key = {0xaa, 0xbb},
+        .parent_hash = {0xcc},
+        .unmerged = {2},
+    };
     BOOST_TEST((group.resolve(5) == indices{5, 4}));
     auto before = group.fold(3);
     if (!BOOST_TEST(before.has_value())) {

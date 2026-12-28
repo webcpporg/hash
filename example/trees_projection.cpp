@@ -23,8 +23,10 @@ struct transaction {
 
 int main() {
     namespace trees = webcpp::hash::trees;
-    std::array const records{transaction{.txid = {1}, .amount = 25},
-                             transaction{.txid = {2}, .amount = 5}};
+    std::array const records{
+        transaction{.txid = {1}, .amount = 25},
+        transaction{.txid = {2}, .amount = 5},
+    };
     example::bitcoin policy;
     trees::basic_frontier<example::bitcoin_node, 2> workspace;
     auto const root = trees::compute_root(records, policy, workspace, &transaction::txid);

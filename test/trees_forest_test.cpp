@@ -103,7 +103,7 @@ void validation() {
     if (!BOOST_TEST(parent.has_value())) {
         return;
     }
-    snapshot state{.leaves = 3, .peaks = {c, *parent}};
+    snapshot const state{.leaves = 3, .peaks = {c, *parent}};
     std::array targets{
         node{.location = {.height = 0, .offset = 2}, .value = c},
         node{.location = {.height = 0, .offset = 1}, .value = b},
@@ -323,6 +323,18 @@ void canonical_positions() {
     BOOST_TEST((output[3].location == point{1, 2}));
 }
 
+void short_carries(snapshot const& state, std::span<digest const> input, std::span<node> added,
+                   profile& policy) {
+    auto const original = state;
+    // The carry records the new leaf, the previous peak and their parent.
+    for (std::size_t const capacity : {1U, 2U}) {
+        auto const short_trace =
+            trees::update_forest(state, {}, {}, input, {.added = added.first(capacity)}, policy);
+        BOOST_TEST(short_trace.error() == hash::error::invalid_output_size);
+        BOOST_TEST(state.leaves == original.leaves && state.peaks == original.peaks);
+    }
+}
+
 // UTR-014, UTR-019, UTR-020. A failed refresh must leave the old proof reusable.
 void rejection() {
     profile policy;
@@ -344,13 +356,7 @@ void rejection() {
     snapshot state{.leaves = 1, .peaks = {a}};
     auto const original = state;
     auto input = std::array<digest, 1>{b};
-    // The carry records the new leaf, the previous peak and their parent.
-    for (std::size_t capacity : {1U, 2U}) {
-        auto const short_trace = trees::update_forest(
-            state, {}, {}, input, {.added = std::span(added).first(capacity)}, policy);
-        BOOST_TEST(short_trace.error() == hash::error::invalid_output_size);
-        BOOST_TEST(state.leaves == original.leaves && state.peaks == original.peaks);
-    }
+    short_carries(state, input, added, policy);
     auto failed = trees::update_forest(state, left, {}, input, {.pending = pending}, policy);
     BOOST_TEST(!failed && failed.error() == hash::error::invalid_output_size);
     failed = trees::update_forest(

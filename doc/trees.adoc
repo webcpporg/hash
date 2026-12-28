@@ -870,17 +870,17 @@ include::{examples}/trees_mssmt.expected[]
 |Streaming build |Linear parent calls, amortized constant carries |One optional per count bit
 |Finalization |At most the tree height h |One running commitment
 |Materialized lookup |Constant |One value
-|Point edit |O(h) |At most h + 1 frames
+|Point edit |O(h) |One traversal cursor and a constant number of commitments
 |Prune |Linear in the envelope subtree |One traversal cursor
 |Invalidate a subtree |Subtree traversal plus the path above it |One traversal cursor
-|Compare snapshots |Constant for matching roots, linear worst case |O(h) call stack
-|Dirty batch |One combine per distinct dirty parent, plus marking paths |At most h + 1 frames
+|Compare snapshots |Constant for matching roots, linear worst case |One traversal cursor
+|Dirty batch |One combine per distinct dirty parent, plus marking paths |One traversal cursor and a constant number of commitments
 |Complete traversal |Linear in visited positions |One traversal cursor
 |Cache access |Linear in cache capacity |One entry per stored node
 |Individual path |O(h) |At most h siblings
-|k-target proof |O(k) scans per visited position plus O(k squared) validation |O(h) call stack and bounded output
-|Range verification |Linear in requested length plus h |O(h) call stack
-|Consistency |Linear generation, logarithmic verification |O(h) output and generation stack
+|k-target proof |O(k) scans per visited position plus O(k squared) validation |One cursor and bounded output to generate, one slot per count bit to verify
+|Range verification |Linear in requested length plus h |One slot per count bit
+|Consistency |Linear generation, logarithmic verification |O(h) output and one slot per count bit to generate, constant extra space to verify
 |External fold |One combine per node occurrence |h + 1 frames sized for maximum arity
 |Sparse replacement |Linear in key depth d |d commitments
 |Sparse verification |Linear in d |One running commitment
@@ -891,6 +891,14 @@ defined in place. Checked counts measure elements. Check multiplication
 by element size before allocating bytes. Tree code allocates no heap
 storage. A provider, a user callback or a consumer container may allocate.
 On WASM32 both size_t and the stack budget need particular attention.
+
+For multiproof verification, range verification and log proof generation,
+budget one optional commitment per bit of size_t plus a constant number
+of temporary values. While descending a right subtree, the corresponding
+slot holds its left sibling. The fixed array occupies stack space even for
+a short path. It has 32 slots on WASM32 and 64 on a typical 64-bit host.
+For a large commitment, consider a compact handle to stable caller-owned
+storage. The traversal and reduction loops do not recurse.
 
 [source,cpp]
 ----
