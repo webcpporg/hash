@@ -22,6 +22,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace webcpp::hash {
 
@@ -133,7 +134,7 @@ inline const boost::system::error_category& category() noexcept {
  @return `error_value` as an `error_code` of the category @ref category.
 */
 inline boost::system::error_code make_error_code(error error_value) noexcept {
-    return {static_cast<int>(error_value), category()};
+    return {std::to_underlying(error_value), category()};
 }
 
 }  // namespace webcpp::hash
